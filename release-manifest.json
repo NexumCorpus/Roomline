@@ -1,9 +1,9 @@
 {
   "name": "Roomline",
-  "version": "0.3.0-alpha.1",
-  "status": "experimental source alpha; durable signed metadata workroom and explicit isolated onboarding",
+  "version": "0.4.0-alpha.1",
+  "status": "experimental source alpha; scoped owner-continuity checkpoint and read-only metadata query",
   "distribution": "experimental-source-alpha; remote publication status documented by GitHub release",
-  "packageScope": "portable voice/turn policy, supplied-state read-only MCP plus optional pinned workroom queries, independent collaboration and durable workroom policy, optional private-owner Windows duplex source, isolated operator workflow; not live-qualified",
+  "packageScope": "portable voice/turn policy, supplied-state MCP, signed multi-agent workroom, separate owner-direction continuity policy and opt-in metadata, optional private-owner Windows source, explicit isolated operator workflow; not live-qualified",
   "runtime": {
     "node": ">=22.12.0",
     "packageRuntimeDependencies": [],
@@ -31,7 +31,10 @@
         "node --test tools/workroom-read.test.cjs",
         "node --test tools/operator-onboard.test.cjs",
         "python -B mcp/test_workroom_stdio.py",
-        "node tools/roomline.cjs workroom-demo"
+        "node tools/roomline.cjs workroom-demo",
+        "node --test owner-continuity/owner-continuity.test.cjs",
+        "python -B mcp/test_owner_continuity_stdio.py",
+        "node tools/roomline.cjs continuity-demo"
       ],
       "policyCorePassingSuites": 5,
       "roomSenseFictionalFixtures": 23,
@@ -41,14 +44,14 @@
       "transportNodeCases": 11,
       "transportDotNetGroups": 17,
       "transportCleanBuild": "passed complete isolated cache-only build.ps1: pinned npm with no lifecycle scripts, locked local-only NuGet restore/build, Node/adapter fixture checks and pinned imports",
-      "developerWorkflowCases": 6,
+      "developerWorkflowCases": 7,
       "quickstartAssertions": 9,
       "collaborationCases": 26,
       "quickstartMcpAssertions": 6,
-      "developerWorkflowStagesPassed": 12,
+      "developerWorkflowStagesPassed": 14,
       "independentAcceptanceProbesPassing": 14,
       "independentAcceptanceBaselinePassing": 9,
-      "independentAcceptanceStatus": "v0.2 inherited acceptance 14/14; v0.3 independent durable core 18/18 and actual integrated workroom acceptance 20/20, including downstream changed-support review and public/private denial",
+      "independentAcceptanceStatus": "v0.3 inherited acceptance 14/14 and integrated workroom 20/20; v0.4 owner policy independently 12/12 on integrated source, continuity demo 12/12 and actual scoped opt-in MCP stdio 3/3 passed",
       "workroomLedgerCases": 21,
       "workroomReaderCases": 3,
       "workroomMcpStdioCases": 3,
@@ -59,7 +62,11 @@
       "operatorInstalledDemoChecks": 14,
       "independentWorkroomLedgerAcceptanceProbesPassing": 18,
       "independentIntegratedWorkroomAcceptanceProbesPassing": 20,
-      "operatorOnboardingQualification": "integrated source-v0.3 separate cache-only install and exact reuse/digest verification; installed demo passed; final publication tree rerun uses same operation with final manifest"
+      "operatorOnboardingQualification": "integrated source-v0.3 separate cache-only install and exact reuse/digest verification; installed demo passed; final publication tree rerun uses same operation with final manifest",
+      "ownerContinuityCases": 15,
+      "ownerContinuityIndependentCases": 12,
+      "ownerContinuityDemoChecks": 12,
+      "ownerContinuityMcpStdioCases": 3
     },
     "localPrototype": {
       "ownerDuplexMedia": "observed separately",
@@ -76,7 +83,8 @@
       "remainingLiveProof": "fresh consenting exact owner private room and native call; independently verified exclusive routes; audible both directions and continuity challenge; negative roster/revoke/disconnect/route and stop-tail tests; observed latency",
       "collaborationPolicy": "pure signed adapter-attested policy and metadata-only handoff; no effectful connector, persistence, native identity/consent proof or automatic delivery",
       "workroom": "local signed metadata journal, external checkpoint prefix, exact scoped handoff/acceptance, durable process fixtures, optional public read-only MCP; no underlying artifact/content truth, native actor identity, OS isolation, guaranteed power-loss durability or live integration",
-      "operatorOnboarding": "advisory prerequisites and explicitly requested isolated cached locked build with independently supplied manifest digest; integrated v0.3 staging install succeeded (3156 build hashes) and exact byte reuse changed:false; installed workroom-demo 14 checks passed; no drivers/routes/media/native registration"
+      "operatorOnboarding": "advisory prerequisites and explicitly requested isolated cached locked build with independently supplied manifest digest; integrated v0.3 staging install succeeded (3156 build hashes) and exact byte reuse changed:false; installed workroom-demo 14 checks passed; no drivers/routes/media/native registration",
+      "ownerContinuity": "host-supplied scoped owner-event assertions; local unkeyed hash-chain and independent expected head; partial correction, private local handoff review and optional two metadata-only MCP tools; no native identity, progress/completion, memory, OS isolation, action/disclosure authority, or live integration"
     }
   },
   "sources": {
@@ -85,20 +93,20 @@
     "thirdPartyRuntimeBinariesIncluded": false
   },
   "review": {
-    "leakScan": "source audit passed: no raw account numbers, personal paths/names, email, token shapes, secret assignments, private runtime fragments, nontext or runtime state; test fixtures use synthetic metadata and ephemeral keys",
+    "leakScan": "source audit passed: no literal account IDs outside cryptographic hash fields, personal paths/names, email, token shapes, secret assignments, private key material, nontext or runtime state; fictional source assertions only",
     "hashManifest": "SHA256SUMS (every other staged file; manifest digest available separately)",
     "publication": "verified at staging; remote status documented by GitHub release"
   },
   "inventory": {
     "manifestIncludes": "all relative files except SHA256SUMS itself",
-    "expectedFilesIncludingHashManifest": 79
+    "expectedFilesIncludingHashManifest": 88
   },
   "license": "MIT",
   "copyright": "2026 Nexum Corpus",
   "officialAffiliation": false,
   "base": {
-    "releaseVersion": "0.2.0-alpha.1",
-    "commit": "45c72c31db722c71da33bc5b337c1af6ec09cdf2",
-    "verifiedTrackedFiles": 61
+    "releaseVersion": "0.3.0-alpha.1",
+    "commit": "b481d8ebd8bb73d25376351d341ebeac7f8a532e",
+    "verifiedTrackedFiles": 79
   }
 }

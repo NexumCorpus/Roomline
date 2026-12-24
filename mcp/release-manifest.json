@@ -1,17 +1,19 @@
 {
-  "version": "3.0.0-portable-alpha.1",
+  "version": "4.0.0-portable-alpha.1",
   "status": "read-only fixture export; no native registration",
   "sha256": {
-    "server.py": "96cf6d61e2e1b89f094fbf7267ed11a262634fc6dd7dc63678c8f7b7a4998c53",
+    "server.py": "8490b0440db81b09e6461924e426e314724fa5f7ecc6e443512e9de554a41084",
     "base_control.py": "bb4894f16707c015025486358cc5808ff48e61530e7380eadb69002a80300ff0",
     "test_server.py": "b9d4f3728fd6afe9865785e70001d9940489ad95b256b251ee3d97c96f41cd26",
-    "README.md": "ee8bb249f5a5c73561ad7bf2ae49e82954d314d0662e4296c3989b6a14240b5b",
+    "README.md": "ce090525dc4828181662871fe46de3078e2b7a2f3e5bd21e4994e2e80bf6ff9e",
     "codex-readonly.example.toml": "f953998585e728d11a9cd66b3dd5aa498659be4ceb48911b06db77adfe8af214",
     "room_sense.cjs": "7174db0573990201f92b16ce177d0bec3e8669f3766adffe992dcea090551ef3",
     "room_sense_adapter.cjs": "196ef9d0e6afa81f59704cc50e1d15906624c31d3d3fa1852c710db27d3777e2",
     "room_sense.test.cjs": "c1fe605f7e98718314cfd18fdb8b50353450427af4577d5815b6cf2e562d89a6",
     "test_stdio.py": "faba167250a9ee5167621fc0c72995badc8fa50b956826b47b50fae042a5d44c",
     "workroom_query.py": "6399a9304845683669487ddf6b64a2cd7103a9f3f05f491adeb0c1684ccfe302",
-    "test_workroom_stdio.py": "6f2c017f49deada0d2b1e0c971e4453cc1529d8ca57713fff6af12918a972c97"
+    "test_workroom_stdio.py": "6f2c017f49deada0d2b1e0c971e4453cc1529d8ca57713fff6af12918a972c97",
+    "owner_continuity_query.py": "a1c4b1dff0e3631dc4690978e1c6c965ec6041513c31e6b4e8d35f41d6220117",
+    "test_owner_continuity_stdio.py": "c33a86822456a75c02909028deb40cf03b2f6ad2179b00fbd918b3dbad9f8e05"
   }
 }

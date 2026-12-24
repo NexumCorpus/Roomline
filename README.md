@@ -1,7 +1,7 @@
 # Roomline
 ### Discord voice bridge for native assistants — experimental source alpha
 
-**Version:** 0.3.0-alpha.1 · experimental source alpha · independently built and offline-tested
+**Version:** 0.4.0-alpha.1 · experimental source alpha · independently built and offline-tested
 
 Roomline transports the **existing voice of a native assistant call** into an explicitly authorized private Discord conversation. It does not create a different assistant, generate speech, expose a hidden assistant endpoint, or claim an official integration or affiliation with OpenAI, Discord, or any audio-device vendor.
 
@@ -16,6 +16,7 @@ This source candidate has independent, separately scoped parts:
 | Durable workroom | Signed shared metadata, retained external checkpoint, actor-role boundaries, artifact references, targeted handoff/acceptance and recovery across processes |
 | Workroom reader | Opt-in verified public-only projection: unresolved work, artifact assertions, handoffs, exact digest lookup; no effectful MCP tools |
 | Operator onboarding | Read-only prerequisite plan and separately explicit cache-only isolated install with independently trusted manifest, no live setup |
+| Owner continuity | Scoped owner-source assertions and partial corrections, independently anchored local journal and private handoff; optional metadata-only resume status, not native memory |
 | Developer workflow | Source integrity, runtime doctor, synthetic quickstart with optional MCP stdio, durable two-writer demo, fixed test orchestration |
 
 No credentials, actual account IDs, media, call transcripts, installed dependencies, active arms, personal config or binaries are included.
@@ -48,6 +49,14 @@ The optional read-only MCP workroom interface requires an explicitly selected jo
 
 See [workroom guide](docs/WORKROOM.md) and [onboarding guide](docs/ONBOARDING.md). Operator onboarding is a plan by default. Explicit cache-only install requires an independently trusted source digest and a new isolated target; it does not configure audio drivers/routes, acquire permissions, register the assistant or qualify live voice.
 
+## Owner-directed continuity after interruption
+
+    node tools/roomline.cjs continuity-demo --json
+
+The 12-check fictional exercise preserves two scoped source segments, reopens via a fresh child, leaves an unrelated task correction outside the current scope, and shows one corrected/one retained intent after an explicit partial correction. It refuses a stale retained head and a non-owner correction. It never acquires action or disclosure authority.
+
+The [owner continuity guide](docs/OWNER-CONTINUITY.md) describes explicit owner-approved checkpoint adoption and two optional metadata-only MCP queries. The host pins a separate scope/head and exact approved private handoff hash; callers cannot supply paths or content. This is an unkeyed local hash chain with an external anchor, not the signed workroom, native memory, identity, progress or completion proof.
+
 ## Try the portable core
 
 Node.js >=22.12.0; no package installation needed for this section.
@@ -74,12 +83,12 @@ For the optional Windows transport, follow [its separate README](transport-windo
 
 A separate development prototype demonstrated audible native-call duplex operation and multi-account reception under manually verified routing and participant conditions. The portable source package has **not** been live-tested.
 
-Offline checks passed: 5 policy-core suites; 23 Room Sense fixtures; 23 Python MCP cases including 6 independent real stdio cases; 11 Windows transport Node tests; 9 PCM/arm plus 8 endpoint-policy .NET groups; 26 collaboration fixtures; 21 durable workroom ledger fixtures; 3 workroom reader tests; 12 onboarding/packet fixtures; 6 developer-workflow tests; 9 policy and 6 MCP quickstart checks plus a 14-check signed workroom demo. A clean cache-only dependency install, pinned dependency imports, .NET build and PowerShell syntax parse also passed. A separate explicit v0.3 staging qualification built an isolated target, verified 3,156 recorded build artifact hashes on reuse (no writes), then ran the installed 14-check workroom demo; no native registration or actual routes were verified. No suite joins Discord, captures or plays device audio, or calls a model. Independent durable workroom acceptance passed 18/18 and integrated week-style acceptance passed 20/20, including actual MCP public/private/tamper checks and downstream review after evidence changes.
+Offline checks passed: 5 policy-core suites; 23 Room Sense fixtures; 26 Python MCP cases including 9 real stdio cases; 11 Windows transport Node tests; 9 PCM/arm plus 8 endpoint-policy .NET groups; 26 collaboration fixtures; 21 durable workroom ledger fixtures; 3 workroom reader tests; 12 onboarding/packet fixtures; 15 owner continuity fixtures; 7 developer-workflow tests; 9 policy and 6 MCP quickstart checks plus a 14-check signed workroom demo and 12-check owner continuity demo. A clean cache-only dependency install, pinned dependency imports, .NET build and PowerShell syntax parse also passed. A separate explicit v0.3 staging qualification built an isolated target, verified 3,156 recorded build artifact hashes on reuse (no writes), then ran the installed 14-check workroom demo; no native registration or actual routes were verified. No suite joins Discord, captures or plays device audio, or calls a model. Independent owner continuity acceptance passed 12/12 on integrated source, including exact partial correction; independent durable workroom acceptance passed 18/18 and integrated week-style acceptance passed 20/20, including actual MCP public/private/tamper checks and downstream review after evidence changes.
 
 Native utterance-clock calibration, general speaker-name recognition, continuous native-call awareness, audio route exclusivity, perfect shared-context isolation, newcomer exclusion, and end-to-end live latency remain unestablished for this package. An online bot or installed decoder is not proof that media crossed the bridge.
 
 See [integration contract](docs/INTEGRATION.md), [release gates](docs/RELEASE-GATE-MATRIX.md), [MCP roadmap](docs/MCP-ROADMAP.md), [MCP instructions](mcp/README.md) and [release manifest](release-manifest.json).
 
-**Status:** experimental v0.3 source alpha with an optional buildable private transport; not production-ready, a certified native connector, or a qualified live deployment. The exact distributable has not been live-tested.
+**Status:** experimental v0.4 source alpha with an optional buildable private transport; not production-ready, a certified native connector, or a qualified live deployment. The exact distributable has not been live-tested.
 
 **License:** [MIT](LICENSE), copyright (c) 2026 Nexum Corpus. Third-party dependencies are not bundled and retain their respective licenses; the MIT license applies to the authored Roomline source and documentation. This is an independent project, not an official integration or affiliation.

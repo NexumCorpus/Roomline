@@ -1,6 +1,6 @@
 # Roomline developer workflow
 
-This development candidate starts from the exact published 0.2.0-alpha.1 commit `45c72c31db722c71da33bc5b337c1af6ec09cdf2`. No active install is modified. It builds on portable policy, supplied metadata, and optional Windows transport as independent modules.
+This development candidate starts from the exact published 0.3.0-alpha.1 commit `b481d8ebd8bb73d25376351d341ebeac7f8a532e`. No active install is modified. It builds on portable policy, supplied metadata, and optional Windows transport as independent modules.
 
 ## Choose the least-powerful command
 
@@ -12,6 +12,7 @@ This development candidate starts from the exact published 0.2.0-alpha.1 commit 
 | `node tools/roomline.cjs quickstart` | Executes nine fictional admission/revocation/audience assertions | No media, native identity or real consent |
 | `node tools/roomline.cjs quickstart --mcp` | Adds six real local MCP stdio checks with a temporary empty state directory | No live observation or mutation |
 | `node tools/roomline.cjs workroom-demo` | Two fictional independent writer subprocesses, trusted checkpoint extension, handoff and review-state checks | No live calls, private data, external execution or authority transfer |
+| `node tools/roomline.cjs continuity-demo` | Scoped synthetic owner context, exact partial correction and retained adjacent directive via fresh local child | No actual owner identity, native memory, verified progress or authorization |
 | `node tools/roomline.cjs test` | Fixed offline suite commands; pass/fail/block/skip results | No live network or audio checks |
 | `node tools/roomline.cjs test --windows-adapter` | Optional cache-only pinned npm and locked .NET build from fresh temporary source, synthetic adapter and dependency-import checks | No live routing or DAVE/media proof |
 
@@ -44,3 +45,5 @@ A future platform adapter should be independently qualified against the same own
 The separately versioned [collaboration module](../collaboration/README.md) exports a pure Node policy namespace; no MCP tool or native connector delivers its handoffs. Its 26 adversarial fixtures cover signed adapter envelopes, exact membership/consent scope, monotonic sequence and digest chain, expiry and source binding, floor advice, one-shot metadata-only handoff and revocation. Signatures verify a configured adapter key, not a real person's approval or native Dot identity. A real adapter must independently prove event mapping, persistent tombstones/replay resistance, and fresh recipient authorization; no such implementation is shipped. A normal recipient remains free to decline.
 
 See [workroom integration](WORKROOM.md) for the exact local trust directory, public-only reader and no-write MCP surface. [Operator onboarding](ONBOARDING.md) is independent, explicit staging only; local installation/reuse does not qualify real media or native identity.
+
+[Owner continuity](OWNER-CONTINUITY.md) is independent of signed workroom authority and live voice. Its opt-in MCP reader takes no paths/content from model callers; explicit host root/scope/head and approved optional handoff digest are required.

@@ -12,8 +12,8 @@ const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
 const allowedRelative=x=>typeof x==='string'&&x.length>0&&x.length<=240&&/^[A-Za-z0-9._/-]+$/.test(x)&&!x.startsWith('/')&&!x.split('/').some(s=>!s||s==='.'||s==='..')&&!/^[A-Za-z]:/.test(x);
 const modulesSchema=['id','maturity','dependencies','scope','entry','verify','ceiling'];
 const maturities=new Set(['offline-verified','offline-stdio-verified','offline-source-only','proposed','unqualified']);
-const verifyIds=new Set(['policy-core','mcp','windows-transport','developer-workflow','collaboration','workroom-ledger','workroom-reader','operator-onboarding']);
-const fixedMeta={schema:'roomline.product.v1',productVersion:'0.3.0-alpha.1',baseVersion:'0.2.0-alpha.1',baseCommit:'45c72c31db722c71da33bc5b337c1af6ec09cdf2',affiliation:'independent'};
+const verifyIds=new Set(['policy-core','mcp','windows-transport','developer-workflow','collaboration','workroom-ledger','workroom-reader','operator-onboarding','owner-continuity']);
+const fixedMeta={schema:'roomline.product.v1',productVersion:'0.4.0-alpha.1',baseVersion:'0.3.0-alpha.1',baseCommit:'b481d8ebd8bb73d25376351d341ebeac7f8a532e',affiliation:'independent'};
 function fail(code,message,detail={}){return {ok:false,code,message,...detail};}
 function hash(b){return crypto.createHash('sha256').update(b).digest('hex');}
 function exact(obj,keys){return obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>own(obj,k));}
@@ -172,9 +172,10 @@ function testAll(root=ROOT,{mcp=true,windows=false}={}){
   step('workroom-ledger',process.execPath,['--test','workroom/workroom_ledger.test.cjs']);
   step('workroom-reader',process.execPath,['--test','tools/workroom-read.test.cjs']);
   step('operator-onboarding',process.execPath,['--test','tools/operator-onboard.test.cjs']);
+  step('owner-continuity',process.execPath,['--test','owner-continuity/owner-continuity.test.cjs']);
   step('developer-workflow',process.execPath,['--test','tools/roomline.test.cjs']);
   step('private-transport-js',process.execPath,['--test','transport-windows/transport.test.cjs']);
-  if(mcp&&python){step('mcp-fixtures',python.exe,[...python.args,'-B','mcp/test_server.py']);step('mcp-stdio',python.exe,[...python.args,'-B','mcp/test_stdio.py']);step('mcp-workroom-stdio',python.exe,[...python.args,'-B','mcp/test_workroom_stdio.py']);}
+  if(mcp&&python){step('mcp-fixtures',python.exe,[...python.args,'-B','mcp/test_server.py']);step('mcp-stdio',python.exe,[...python.args,'-B','mcp/test_stdio.py']);step('mcp-workroom-stdio',python.exe,[...python.args,'-B','mcp/test_workroom_stdio.py']);step('mcp-owner-continuity-stdio',python.exe,[...python.args,'-B','mcp/test_owner_continuity_stdio.py']);}
   else steps.push({id:'mcp-python',status:mcp?'blocked':'skipped',action:mcp?'Install Python >=3.10 and retry.':'Explicitly omitted by --node-only.'});
   if(windows){
     if(process.platform!=='win32'){steps.push({id:'optional-dotnet',status:'blocked',action:'Run optional Windows build qualification on Windows.'});}
@@ -190,10 +191,10 @@ function testAll(root=ROOT,{mcp=true,windows=false}={}){
   }else steps.push({id:'optional-dotnet',status:'skipped',action:'Pass --windows-adapter to attempt a complete isolated cached npm + locked .NET build and synthetic checks.'});
   return {ok:!steps.some(x=>['failed','blocked'].includes(x.status)),command:'test',steps,claimCeiling:'Only fixed offline test commands; no live qualification. Optional Windows build uses pinned cached npm and locked local-only NuGet restore; no audio devices or bot joins.'};
 }
-const HELP='Roomline offline commands:\n  node tools/roomline.cjs capabilities [--json]\n  node tools/roomline.cjs validate [--strict] [--json]\n  node tools/roomline.cjs doctor [--json]\n  node tools/roomline.cjs quickstart [--mcp] [--json]\n  node tools/roomline.cjs workroom-demo [--json]\n  node tools/roomline.cjs test [--node-only] [--windows-adapter] [--json]\nNo command joins Discord, launches voice, reads credentials, or opens audio devices.\n';
+const HELP='Roomline offline commands:\n  node tools/roomline.cjs capabilities [--json]\n  node tools/roomline.cjs validate [--strict] [--json]\n  node tools/roomline.cjs doctor [--json]\n  node tools/roomline.cjs quickstart [--mcp] [--json]\n  node tools/roomline.cjs workroom-demo [--json]\n  node tools/roomline.cjs continuity-demo [--json]\n  node tools/roomline.cjs test [--node-only] [--windows-adapter] [--json]\nNo command joins Discord, launches voice, reads credentials, or opens audio devices.\n';
 function main(argv){
   const [cmd='help',...opts]=argv;
-  const permitted={capabilities:['--json'],validate:['--strict','--json'],doctor:['--json'],quickstart:['--mcp','--json'],'workroom-demo':['--json'],test:['--node-only','--windows-adapter','--json'],help:[],'--help':[]};
+  const permitted={capabilities:['--json'],validate:['--strict','--json'],doctor:['--json'],quickstart:['--mcp','--json'],'workroom-demo':['--json'],'continuity-demo':['--json'],test:['--node-only','--windows-adapter','--json'],help:[],'--help':[]};
   if(!own(permitted,cmd)||new Set(opts).size!==opts.length||opts.some(o=>!permitted[cmd].includes(o))){process.stderr.write(HELP);return 2;}
   if(cmd==='help'||cmd==='--help'){process.stdout.write(HELP);return 0;}
   let out;try{
@@ -201,6 +202,7 @@ function main(argv){
     else if(cmd==='doctor')out=doctor();
     else if(cmd==='quickstart'){const checked=validate();out=checked.ok?simulate():checked;if(out.ok&&opts.includes('--mcp')){out.mcp=mcpQuickstart();out.ok=out.mcp.ok;}}
     else if(cmd==='workroom-demo'){const checked=validate();out=checked.ok?require('./workroom-demo.cjs').runDemo():checked;}
+    else if(cmd==='continuity-demo'){const checked=validate();out=checked.ok?require('./owner-continuity-demo.cjs').runDemo():checked;}
     else if(cmd==='test')out=testAll(ROOT,{mcp:!opts.includes('--node-only'),windows:opts.includes('--windows-adapter')});
     else {const checked=validate();out=checked.ok?{ok:true,command:'capabilities',...product(),claimCeiling:'Declared release modules, not actual live capability.'}:checked;}
   }catch{out=fail('command-failed','Offline command could not complete. Use a clean source copy and documented runtime.');}

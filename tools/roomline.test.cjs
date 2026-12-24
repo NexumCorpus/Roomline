@@ -59,3 +59,8 @@ test('unified workroom-demo command verifies source then runs separate fictional
  const p=cp.spawnSync(process.execPath,[path.join(ROOT,'tools','roomline.cjs'),'workroom-demo','--json'],{cwd:ROOT,encoding:'utf8',timeout:30000});
  assert.equal(p.status,0);const out=JSON.parse(p.stdout);assert(out.ok&&out.fixtureOnly);assert.equal(out.total,14);assert.equal(out.processesReopened,2);
 });
+
+test('unified continuity-demo command verifies source then resumes a fictional scoped owner checkpoint without authority',()=>{
+ const p=cp.spawnSync(process.execPath,[path.join(ROOT,'tools','roomline.cjs'),'continuity-demo','--json'],{cwd:ROOT,encoding:'utf8',timeout:30000});
+ assert.equal(p.status,0);const out=JSON.parse(p.stdout);assert(out.ok&&out.fixtureOnly);assert.equal(out.total,12);assert.equal(out.resumeAfterCorrection.result.changedCount,1);assert.equal(out.resumeAfterCorrection.result.retainedCount,1);assert.equal(out.resumeAfterCorrection.canExecute,false);
+});

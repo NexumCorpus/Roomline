@@ -1,4 +1,4 @@
-# Roomline read-only MCP v3 export
+# Roomline read-only MCP v4 export
 
 Portable stdio server for explicit supplied-state fixtures. No default host or parent bridge directory, no credential access, no network, no device enumeration, no arm creation, no mutation/stop tool, no automatic registration. A state directory is required.
 
@@ -30,3 +30,12 @@ No workroom directory is discovered automatically. Use separate explicit `--work
 Opt-in adds `workroom_summary`, `workroom_decisions`, `workroom_artifacts`, `workroom_handoffs`, and `workroom_provenance` (only provenance takes one exact `record_digest`). Unknown and private digest lookups are equally unavailable. No private content/global chain identifier, artifact bytes, private key, or mutation tool is returned. A prior accepted decision remains historical if supporting evidence is superseded; the projection marks the active dependent result as `evidence_changed_review_required` instead of implying current acceptance.
 
 See [workroom guide](../docs/WORKROOM.md). Test the actual opt-in stdio interface with `python -B test_workroom_stdio.py`; default ten-tool contract is unchanged.
+
+
+### Optional owner-direction continuity status
+
+The owner-continuity adapter is a separate local instrument, not native ChatGPT memory and not the signed multi-actor workroom. The explicit host launch flags --owner-continuity-dir and --owner-continuity-trust configure a specific journal and independently retained scope/head/optional approved handoff hash. Both must be present and non-nested with the bridge or workroom roots. No path, scope, handoff body or owner content is accepted from an MCP tool caller.
+
+Two read-only queries are added only on opt-in: owner_continuity_scope_status({}) and owner_continuity_resume_status({}). They return counts, resume decision/code, and explicit negative authority/identity/memory flags. They never return the exact owner words, interpretations, progress claims, unknowns, task IDs, source paths, receipt hash or handoff body. Stale journal head, changed private handoff bytes, malformed trust or unapproved scope fail closed. No event intake, append, native registration, memory injection, automatic action or external disclosure tool is exposed.
+
+See [owner continuity integration](../docs/OWNER-CONTINUITY.md); actual opt-in stdio tests: python -B test_owner_continuity_stdio.py. Default ten-tool catalog stays unchanged (workroom and owner continuity are separately opt-in).

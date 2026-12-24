@@ -1,8 +1,8 @@
 {
   "schema": "roomline.product.v1",
-  "productVersion": "0.3.0-alpha.1",
-  "baseVersion": "0.2.0-alpha.1",
-  "baseCommit": "45c72c31db722c71da33bc5b337c1af6ec09cdf2",
+  "productVersion": "0.4.0-alpha.1",
+  "baseVersion": "0.3.0-alpha.1",
+  "baseCommit": "b481d8ebd8bb73d25376351d341ebeac7f8a532e",
   "affiliation": "independent",
   "modules": [
     {
@@ -18,12 +18,13 @@
       "id": "mcp-readonly",
       "maturity": "offline-stdio-verified",
       "dependencies": [
-        "workroom-reader"
+        "workroom-reader",
+        "owner-continuity"
       ],
-      "scope": "Portable read-only supplied bridge state, advisory Room Sense, optional separately pinned public workroom verification and exact provenance lookup",
+      "scope": "Portable read-only supplied bridge state, advisory Room Sense, optional separately pinned workroom queries and owner continuity counts/resume status",
       "entry": "mcp/server.py",
       "verify": "mcp",
-      "ceiling": "No arm, stop, renewal, live observation, native registration, workroom append or auto-delivery; signed claims are not independently verified truth."
+      "ceiling": "No arm, stop, renewal, live observation, native registration, implicit memory, owner-event mutation, workroom append or auto-delivery."
     },
     {
       "id": "transport-windows-private",
@@ -75,6 +76,15 @@
       "ceiling": "No driver, routed media, native registration, current consent/identity or live qualification; no automatic install."
     },
     {
+      "id": "owner-continuity",
+      "maturity": "offline-verified",
+      "dependencies": [],
+      "scope": "Scoped supplied owner-direction receipts, unkeyed hash-chain and separately retained host head, explicit partial correction, handoff/resume and optional metadata-only status",
+      "entry": "owner-continuity/owner-continuity.cjs",
+      "verify": "owner-continuity",
+      "ceiling": "No native owner identity, implicit memory, independently verified progress or completion, disclosure/action authority, or external effects; trusted host adapter required."
+    },
+    {
       "id": "developer-workflow",
       "maturity": "offline-verified",
       "dependencies": [
@@ -84,9 +94,10 @@
         "collaboration-policy",
         "workroom-ledger",
         "workroom-reader",
-        "operator-onboarding"
+        "operator-onboarding",
+        "owner-continuity"
       ],
-      "scope": "Offline source integrity, runtime doctor, synthetic and separately restarted workroom demos, fixed tests and metadata interfaces",
+      "scope": "Offline source integrity, runtime doctor, synthetic voice policy, durable workroom and scoped owner continuity demos, fixed tests and metadata interfaces",
       "entry": "tools/roomline.cjs",
       "verify": "developer-workflow",
       "ceiling": "A successful validation or doctor is not evidence of media, consent, or native routing."
