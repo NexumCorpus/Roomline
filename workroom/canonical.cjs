@@ -1,0 +1,4 @@
+'use strict';
+// Deterministic bounded encoding for signatures and hash chain. No floats, prototype keys or executable data.
+function canonical(o,depth=0){if(depth>16)throw Error('depth');if(o===null||typeof o==='boolean'||typeof o==='string')return JSON.stringify(o);if(typeof o==='number'&&Number.isSafeInteger(o))return JSON.stringify(o);if(Array.isArray(o)){if(o.length>1024)throw Error('array bound');return '['+o.map(x=>canonical(x,depth+1)).join(',')+']';}if(o&&typeof o==='object'&&(Object.getPrototypeOf(o)===Object.prototype||Object.getPrototypeOf(o)===null)){const keys=Object.keys(o).sort();if(keys.length>64||keys.some(k=>['__proto__','prototype','constructor'].includes(k)))throw Error('object bound');return '{'+keys.map(k=>JSON.stringify(k)+':'+canonical(o[k],depth+1)).join(',')+'}';}throw Error('noncanonical value');}
+module.exports={canonical};

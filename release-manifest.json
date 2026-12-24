@@ -1,9 +1,9 @@
 {
   "name": "Roomline",
-  "version": "0.2.0-alpha.1",
-  "status": "experimental source alpha; product workflow, reconciled read-only MCP, private Windows metadata preflight, pure collaboration policy",
+  "version": "0.3.0-alpha.1",
+  "status": "experimental source alpha; durable signed metadata workroom and explicit isolated onboarding",
   "distribution": "experimental-source-alpha; remote publication status documented by GitHub release",
-  "packageScope": "portable consent/turn policy, read-only supplied-state MCP, independent collaboration policy, optional private-owner Windows duplex source, developer workflow; experimental not live-qualified",
+  "packageScope": "portable voice/turn policy, supplied-state read-only MCP plus optional pinned workroom queries, independent collaboration and durable workroom policy, optional private-owner Windows duplex source, isolated operator workflow; not live-qualified",
   "runtime": {
     "node": ">=22.12.0",
     "packageRuntimeDependencies": [],
@@ -26,7 +26,12 @@
         "cd transport-windows; npm test",
         "dotnet build adapter/Roomline.Pcm.csproj -c Release",
         "adapter executable --self-test",
-        "node tools/roomline.cjs test --windows-adapter"
+        "node tools/roomline.cjs test --windows-adapter",
+        "node --test workroom/workroom_ledger.test.cjs",
+        "node --test tools/workroom-read.test.cjs",
+        "node --test tools/operator-onboard.test.cjs",
+        "python -B mcp/test_workroom_stdio.py",
+        "node tools/roomline.cjs workroom-demo"
       ],
       "policyCorePassingSuites": 5,
       "roomSenseFictionalFixtures": 23,
@@ -36,14 +41,25 @@
       "transportNodeCases": 11,
       "transportDotNetGroups": 17,
       "transportCleanBuild": "passed complete isolated cache-only build.ps1: pinned npm with no lifecycle scripts, locked local-only NuGet restore/build, Node/adapter fixture checks and pinned imports",
-      "developerWorkflowCases": 5,
+      "developerWorkflowCases": 6,
       "quickstartAssertions": 9,
       "collaborationCases": 26,
       "quickstartMcpAssertions": 6,
-      "developerWorkflowStagesPassed": 8,
+      "developerWorkflowStagesPassed": 12,
       "independentAcceptanceProbesPassing": 14,
       "independentAcceptanceBaselinePassing": 9,
-      "independentAcceptanceStatus": "initial v0.2 integration independently passed; final frozen tree recheck required"
+      "independentAcceptanceStatus": "v0.2 inherited acceptance 14/14; v0.3 independent durable core 18/18 and actual integrated workroom acceptance 20/20, including downstream changed-support review and public/private denial",
+      "workroomLedgerCases": 21,
+      "workroomReaderCases": 3,
+      "workroomMcpStdioCases": 3,
+      "workroomDemoChecks": 14,
+      "operatorOnboardingCases": 12,
+      "operatorOnboardingArtifactHashes": 3156,
+      "operatorOnboardingReuseChanged": false,
+      "operatorInstalledDemoChecks": 14,
+      "independentWorkroomLedgerAcceptanceProbesPassing": 18,
+      "independentIntegratedWorkroomAcceptanceProbesPassing": 20,
+      "operatorOnboardingQualification": "integrated source-v0.3 separate cache-only install and exact reuse/digest verification; installed demo passed; final publication tree rerun uses same operation with final manifest"
     },
     "localPrototype": {
       "ownerDuplexMedia": "observed separately",
@@ -58,7 +74,9 @@
       "speakerIdentity": "account-scoped transport only; native identity not established",
       "distributionLicense": "MIT; authored Roomline source and documentation only; third-party dependencies retain respective licenses",
       "remainingLiveProof": "fresh consenting exact owner private room and native call; independently verified exclusive routes; audible both directions and continuity challenge; negative roster/revoke/disconnect/route and stop-tail tests; observed latency",
-      "collaborationPolicy": "pure signed adapter-attested policy and metadata-only handoff; no effectful connector, persistence, native identity/consent proof or automatic delivery"
+      "collaborationPolicy": "pure signed adapter-attested policy and metadata-only handoff; no effectful connector, persistence, native identity/consent proof or automatic delivery",
+      "workroom": "local signed metadata journal, external checkpoint prefix, exact scoped handoff/acceptance, durable process fixtures, optional public read-only MCP; no underlying artifact/content truth, native actor identity, OS isolation, guaranteed power-loss durability or live integration",
+      "operatorOnboarding": "advisory prerequisites and explicitly requested isolated cached locked build with independently supplied manifest digest; integrated v0.3 staging install succeeded (3156 build hashes) and exact byte reuse changed:false; installed workroom-demo 14 checks passed; no drivers/routes/media/native registration"
     }
   },
   "sources": {
@@ -67,20 +85,20 @@
     "thirdPartyRuntimeBinariesIncluded": false
   },
   "review": {
-    "leakScan": "final source scan passed; excludes identifiers, local paths, credentials, nontext or runtime state; examples use placeholder or computed synthetic IDs",
+    "leakScan": "source audit passed: no raw account numbers, personal paths/names, email, token shapes, secret assignments, private runtime fragments, nontext or runtime state; test fixtures use synthetic metadata and ephemeral keys",
     "hashManifest": "SHA256SUMS (every other staged file; manifest digest available separately)",
     "publication": "verified at staging; remote status documented by GitHub release"
   },
   "inventory": {
     "manifestIncludes": "all relative files except SHA256SUMS itself",
-    "expectedFilesIncludingHashManifest": 61
+    "expectedFilesIncludingHashManifest": 79
   },
   "license": "MIT",
   "copyright": "2026 Nexum Corpus",
   "officialAffiliation": false,
   "base": {
-    "releaseVersion": "0.1.0-alpha.1",
-    "commit": "5b0dbfd2b87955cdfc31a3fa90ba930af14f408c",
-    "verifiedTrackedFiles": 43
+    "releaseVersion": "0.2.0-alpha.1",
+    "commit": "45c72c31db722c71da33bc5b337c1af6ec09cdf2",
+    "verifiedTrackedFiles": 61
   }
 }

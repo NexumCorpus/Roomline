@@ -50,5 +50,12 @@ test('strict package validation distinguishes dev build directories',()=>{
  try{
   const nm=path.join(dir,'node_modules');fs.mkdirSync(nm);fs.writeFileSync(path.join(nm,'fixture.txt'),'not read');
   assert(validate(dir).ok);assert.equal(validate(dir,{strict:true}).code,'unexpected-files');
+  fs.writeFileSync(path.join(dir,'onboarding-receipt.json'),'local receipt is ignored, never trusted');
+  assert(validate(dir).ok);assert.equal(validate(dir,{strict:true}).code,'unexpected-files');
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('unified workroom-demo command verifies source then runs separate fictional writers',()=>{
+ const p=cp.spawnSync(process.execPath,[path.join(ROOT,'tools','roomline.cjs'),'workroom-demo','--json'],{cwd:ROOT,encoding:'utf8',timeout:30000});
+ assert.equal(p.status,0);const out=JSON.parse(p.stdout);assert(out.ok&&out.fixtureOnly);assert.equal(out.total,14);assert.equal(out.processesReopened,2);
 });

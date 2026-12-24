@@ -43,9 +43,12 @@ For low-latency metadata publish a bounded private snapshot only on turn open/cl
 | M3 — Group native call | Local prototype observed; package unqualified | Exact roster, per-account reception, overlap suppression, newcomer/revocation test, audience isolation |
 | M4 — Silent mode | Offline policy coverage here; no silent adapter included | Owner-only input, no outgoing player/capture, private reply, no other subscriptions |
 | M5 — Native handoff integration | Portable read-only stdio MCP fixture checks passed; native registration and live handoff unqualified | Supported interface, current audience, calibrated utterance clock or unassigned speaker, independent evidence |
-| M6 - Distribution | MIT-licensed v0.2 development candidate staged; remote publication not verified | Portable adapter, dependency review, leak scan, manifest, and independently verified remote release; no live qualification implied |
+| M6 - Distribution | MIT-licensed experimental v0.3 source alpha; remote status documented by GitHub release | Portable adapter, dependency review, leak scan, manifest, and independently verified remote release; no live qualification implied |
 
 | M7 - Collaboration | Pure signed adapter-attested policy and 26 offline fixtures; no live mapper or persistence | Independently trusted event mapping, durable replay/tombstone boundaries, actual consent/native identity and fresh recipient authorization; metadata-only handoff cannot auto-deliver |
+
+| M8 - Durable workroom | Local signed metadata journal with independently retained checkpoint; process/restart, handoff and correction fixtures | Actual agent-key binding, separately trusted checkpoint retention, native identity, artifact-byte verification when authorized, OS isolation and recovery policy |
+| M9 - Operator onboarding | Advisory plan plus explicit isolated cached installation/reuse verified on staging machine | Independent source digest and runtime qualification on the actual target; no live route/consent or native registration implied |
 
 No milestone promotes another just because a hash, file, login or test exists. The included private transport still requires independent end-to-end live qualification; broader live modes are outside this alpha.
 

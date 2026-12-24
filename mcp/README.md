@@ -1,4 +1,4 @@
-# Roomline read-only MCP v2.1 export
+# Roomline read-only MCP v3 export
 
 Portable stdio server for explicit supplied-state fixtures. No default host or parent bridge directory, no credential access, no network, no device enumeration, no arm creation, no mutation/stop tool, no automatic registration. A state directory is required.
 
@@ -21,3 +21,12 @@ The TTL values displayed by planning tools are schema bounds inherited from the 
 - Route diagnostics describe operator-selected dedicated endpoint roles without prescribing a virtual audio vendor. No device is inspected.
 - A supplied silent-mode receipt reporting egress retains its bounded observation under `scope_violation` and an explicit warning, not ordinary successful status. Supplied coarse time uses a bounded timezone label and precision; no exact time, verified timezone, age or current connection is inferred.
 - All ten default MCP endpoints remain read-only. Non-private modes in planning are policy descriptions, not shipped transport features.
+
+
+### Optional durable workroom projection
+
+No workroom directory is discovered automatically. Use separate explicit `--workroom-dir` and `--workroom-trust` alongside the required bridge fixture `--state-dir`. All must be distinct, non-nested. The trusted policy and checkpoint are separately retained; the fixed Node reader verifies the signed public metadata projection on each query. The host operator, not a model, chooses the paths.
+
+Opt-in adds `workroom_summary`, `workroom_decisions`, `workroom_artifacts`, `workroom_handoffs`, and `workroom_provenance` (only provenance takes one exact `record_digest`). Unknown and private digest lookups are equally unavailable. No private content/global chain identifier, artifact bytes, private key, or mutation tool is returned. A prior accepted decision remains historical if supporting evidence is superseded; the projection marks the active dependent result as `evidence_changed_review_required` instead of implying current acceptance.
+
+See [workroom guide](../docs/WORKROOM.md). Test the actual opt-in stdio interface with `python -B test_workroom_stdio.py`; default ten-tool contract is unchanged.

@@ -1,6 +1,6 @@
 # Roomline developer workflow
 
-This development candidate starts from the exact published 0.1.0-alpha.1 commit `5b0dbfd2b87955cdfc31a3fa90ba930af14f408c`. No active install is modified. It builds on portable policy, supplied metadata, and optional Windows transport as independent modules.
+This development candidate starts from the exact published 0.2.0-alpha.1 commit `45c72c31db722c71da33bc5b337c1af6ec09cdf2`. No active install is modified. It builds on portable policy, supplied metadata, and optional Windows transport as independent modules.
 
 ## Choose the least-powerful command
 
@@ -11,10 +11,11 @@ This development candidate starts from the exact published 0.1.0-alpha.1 commit 
 | `node tools/roomline.cjs doctor` | Probes local Node, Python and .NET versions; does not install anything | No bot access, endpoint isolation, current consent or connected call |
 | `node tools/roomline.cjs quickstart` | Executes nine fictional admission/revocation/audience assertions | No media, native identity or real consent |
 | `node tools/roomline.cjs quickstart --mcp` | Adds six real local MCP stdio checks with a temporary empty state directory | No live observation or mutation |
+| `node tools/roomline.cjs workroom-demo` | Two fictional independent writer subprocesses, trusted checkpoint extension, handoff and review-state checks | No live calls, private data, external execution or authority transfer |
 | `node tools/roomline.cjs test` | Fixed offline suite commands; pass/fail/block/skip results | No live network or audio checks |
 | `node tools/roomline.cjs test --windows-adapter` | Optional cache-only pinned npm and locked .NET build from fresh temporary source, synthetic adapter and dependency-import checks | No live routing or DAVE/media proof |
 
-For a machine caller, use `--json` and check both process exit status and returned `ok`. Never use `ok:true` as authority to start a voice call. If a check fails because source differs, restore a clean release rather than recomputing its hashes to conceal modifications. The release hash list is not a signature.
+For a machine caller, use `--json` and check both process exit status and returned `ok`. Never use `ok:true` as authority to start a voice call. If a check fails because source differs, restore a clean release rather than recomputing its hashes to conceal modifications. The release hash list is not a signature. Ordinary source validation ignores the known local onboarding receipt without trusting it; strict distribution validation refuses that receipt. Verify installed artifact bytes separately through the onboarding reuse check.
 
 ## Reproduction and failure recovery
 
@@ -41,3 +42,5 @@ A future platform adapter should be independently qualified against the same own
 ## Collaboration policy
 
 The separately versioned [collaboration module](../collaboration/README.md) exports a pure Node policy namespace; no MCP tool or native connector delivers its handoffs. Its 26 adversarial fixtures cover signed adapter envelopes, exact membership/consent scope, monotonic sequence and digest chain, expiry and source binding, floor advice, one-shot metadata-only handoff and revocation. Signatures verify a configured adapter key, not a real person's approval or native Dot identity. A real adapter must independently prove event mapping, persistent tombstones/replay resistance, and fresh recipient authorization; no such implementation is shipped. A normal recipient remains free to decline.
+
+See [workroom integration](WORKROOM.md) for the exact local trust directory, public-only reader and no-write MCP surface. [Operator onboarding](ONBOARDING.md) is independent, explicit staging only; local installation/reuse does not qualify real media or native identity.

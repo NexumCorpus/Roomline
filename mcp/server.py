@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse,json,math,re,sys,time,hashlib,subprocess,shutil
 from pathlib import Path
 import base_control as b
+import workroom_query as wq
 BASE=Path(__file__).resolve().parent
 MODES=b.MODES
 MODE_SPEC={
@@ -24,9 +25,10 @@ CAPS={
  'stream-inspection':{'status':'proposed','scope':'Owner+streamer authorize visible-window visual-only inspection, on demand.','evidence':'official Discord Watch Stream/Pop Out UI and Dot screen-permission guidance','ceiling':'No screen capture, audio, continuous viewing, or stream API available here.'},
  'room-sense':{'status':'staged_offline','scope':'Advisory social floor, recipient and audience judgment on structured supplied facts.','evidence':'23 fictional Node policy fixtures reported passed; fixed local adapter integration','ceiling':'No facts authenticated by tool, no speech or delivery authority.'},
  'collaboration-policy':{'status':'packaged_offline_policy','scope':'Independent signed adapter-attested invitations, grants, membership, scoped floor advice and metadata-only handoff','evidence':'separate adversarial fixture tests and portable source','ceiling':'No live event mapper, native identity proof, consent proof, persistence or automatic delivery.'},
+ 'durable-workroom':{'status':'packaged_offline_policy','scope':'Optional explicit metadata-only workroom verification and queries','evidence':'offline durable-workroom fixtures and fixed verifier','ceiling':'No native identity, consent, external effects, auto-delivery or verified truth of actor assertions.'},
  'local-mcp-v2':{'status':'implemented_fixture_testable','scope':'Local stdio tools for planning, evidence/metadata, no mutation.','evidence':'package tests and local manifest','ceiling':'Not registered in native assistant, no external access.'},
 }
-FILE_NAMES=('server.py','base_control.py','test_server.py','README.md','codex-readonly.example.toml','room_sense.cjs','room_sense_adapter.cjs','room_sense.test.cjs','test_stdio.py')
+FILE_NAMES=('server.py','base_control.py','test_server.py','README.md','codex-readonly.example.toml','room_sense.cjs','room_sense_adapter.cjs','room_sense.test.cjs','test_stdio.py','workroom_query.py','test_workroom_stdio.py')
 FIXTURES={'last_session_receipt':'sanitized-last-session.json','route_diagnostics':'sanitized-route-observation.json','general_coordination_receipt':'sanitized-general-coordination.json'}
 SCOPE='operator-supplied sanitized aggregate, not independently verified by MCP'
 class Denied(b.Denied):pass
@@ -167,15 +169,21 @@ ROOM_PROPOSAL=schema({'act':enum('answer','contribution','reaction','clarify','n
 MODE={'type':'string','enum':sorted(MODE_SPEC)};ID={'type':'string','pattern':'^\\d{17,20}$'};BOOL={'type':'boolean'}
 EXTRA=[tool('plan_session_change','Build exact bounded consent and audience transition plan; no arm or external action.',{'mode':MODE,'room_id':ID,'owner_id':ID,'guest_ids':{'type':'array','items':ID,'maxItems':2},'requested_ttl_seconds':{'type':'integer','minimum':1,'maximum':900}}),tool('mode_readiness','Inspect required file presence, known evidence and local metadata for exact mode.',{'mode':MODE}),tool('inspect_capability','Read one verified/staged/proposed capability and its evidence ceiling.',{'capability_id':{'type':'string','enum':sorted(CAPS)}}),tool('last_session_receipt','Read only fixed operator-supplied sanitized last-session aggregate; absence is unknown.',{}),tool('route_diagnostics','Compare expected route and bounded supplied metadata; no device or audio capture.',{'mode':MODE}),tool('plan_stream_inspection','Plan on-demand visible authorized visual-only stream inspection; no actual screenshot.',{'room_id':ID,'streamer_id':ID,'owner_confirmed':BOOL,'streamer_confirmed':BOOL,'requested_seconds':{'type':'integer','minimum':1,'maximum':30}})]
 EXTRA.append(tool('room_sense','Pure advisory floor/recipient/audience recommendation on supplied structured facts; no auto-transmit.',{'snapshot':ROOM_SNAPSHOT,'proposal':ROOM_PROPOSAL}))
+WORKROOM_TOOLS=[tool('workroom_summary','Read public shared workroom projection after verification against a separately supplied checkpoint; no private global chain detail.',{}),tool('workroom_decisions','Read bounded unresolved decision metadata and provenance; no decision authority.',{}),tool('workroom_artifacts','Read bounded shared artifact digest records and evidence classification; no content.',{}),tool('workroom_handoffs','Read bounded workroom handoff metadata across epochs; no automatic delivery.',{}),tool('workroom_provenance','Resolve one exact public signed record digest and its metadata references; no private records.',{'record_digest':{'type':'string','pattern':'^[a-f0-9]{64}$'}})]
 GENERAL=tool('general_coordination_receipt','Optional read of fixed operator-supplied sanitized General aggregate, no raw messages, identifiers or network.',{})
 BASE_TOOLS=[t for t in b.TOOLS if t['name'] in ('bridge_status','capability_catalog','release_health')]
 class Server(b.Server):
-    def __init__(self,store=None,allow_stop=False,allow_general=False,package=BASE):super().__init__(store,allow_stop);self.allow_general=allow_general;self.package=Path(package)
-    def tools(self):return [t for t in BASE_TOOLS if self.allow_stop or t['name']!='stop_bridge']+EXTRA+([GENERAL] if self.allow_general else [])
+    def __init__(self,store=None,allow_stop=False,allow_general=False,package=BASE,workroom_dir=None,workroom_trust=None):
+        super().__init__(store,allow_stop);self.allow_general=allow_general;self.package=Path(package);self.workroom_dir=wq.workroom_root(workroom_dir) if workroom_dir is not None else None;self.workroom_trust=wq.workroom_root(workroom_trust) if workroom_trust is not None else None
+        require((self.workroom_dir is None)==(self.workroom_trust is None),'Workroom and independent trust directories must both be explicitly provided')
+        if self.workroom_dir is not None:
+            require(self.workroom_dir!=self.workroom_trust and self.workroom_dir not in self.workroom_trust.parents and self.workroom_trust not in self.workroom_dir.parents,'Workroom and trust directories must be distinct and non-nested')
+            for directory in (self.workroom_dir,self.workroom_trust):require(directory!=self.store.root and directory not in self.store.root.parents and self.store.root not in directory.parents,'Workroom, trust and bridge fixture directories must be distinct and non-nested')
+    def tools(self):return [t for t in BASE_TOOLS if self.allow_stop or t['name']!='stop_bridge']+EXTRA+([GENERAL] if self.allow_general else [])+(WORKROOM_TOOLS if self.workroom_dir is not None else [])
     def dispatch(self,m):
         if not isinstance(m,dict) or m.get('jsonrpc')!='2.0' or m.get('method') not in ('tools/list','tools/call'):
             out=super().dispatch(m)
-            if isinstance(out,dict) and isinstance(m,dict) and m.get('method')=='initialize' and 'result' in out:out['result']['serverInfo']={'name':'Roomline-discord-control-v2','version':'2.0.0'}
+            if isinstance(out,dict) and isinstance(m,dict) and m.get('method')=='initialize' and 'result' in out:out['result']['serverInfo']={'name':'Roomline-readonly-v3','version':'3.0.0'}
             return out
         if 'id' not in m:return None
         i=m['id'];method=m['method'];p=m.get('params',{})
@@ -202,13 +210,17 @@ class Server(b.Server):
             elif name=='bridge_status':exact(a,[]);value=ceiling(redacted_status(self.store,self.allow_stop),'Local metadata only; no live call verified.')
             elif name=='capability_catalog':exact(a,[]);value=ceiling({'capabilities':CAPS,'modes':{k:{'evidence_status':v['evidence'],'max_ttl_seconds':v['max_seconds'],'audience':v['audience'],'transport_packaged':bool(v['files']),'live_ready':False} for k,v in MODE_SPEC.items()}},'Reported and staged status distinguished; no current live verification.')
             elif name=='release_health':exact(a,[]);value=release_health(self.store,self.package,self.allow_stop)
-            return b.response(i,b.result(value))
-        except (Denied,b.Denied) as e:return b.response(i,b.result({'error':str(e)},True))
+            elif name in wq.QUERIES:
+                exact(a,['record_digest'] if name=='workroom_provenance' else []);value=wq.query_workroom(self.workroom_dir,self.workroom_trust,name,a.get('record_digest'))
+            return b.response(i,b.result(value,error=bool(name in wq.QUERIES and value.get('ok') is not True)))
+        except (Denied,b.Denied,wq.WorkroomDenied) as e:return b.response(i,b.result({'error':str(e)},True))
         except Exception:return b.response(i,b.result({'error':'Local operation failed safely'},True))
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description='Roomline read-only supplied-state stdio MCP')
     cli.add_argument('--state-dir',required=True,help='Explicit sanitized metadata/fixture directory')
     cli.add_argument('--allow-general-receipt',action='store_true',help='Read optional sanitized General aggregate')
+    cli.add_argument('--workroom-dir',help='Explicit authorized metadata-only workroom directory; enables five read-only workroom queries')
+    cli.add_argument('--workroom-trust',help='Separately retained public-key policy and checkpoint directory; required with --workroom-dir')
     args=cli.parse_args()
-    b.serve(Server(b.BridgeStore(args.state_dir),allow_general=args.allow_general_receipt))
+    b.serve(Server(b.BridgeStore(args.state_dir),allow_general=args.allow_general_receipt,workroom_dir=args.workroom_dir,workroom_trust=args.workroom_trust))
 

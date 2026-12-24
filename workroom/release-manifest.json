@@ -1,0 +1,11 @@
+{
+  "status": "local durable fixture-qualified MIT candidate, not published",
+  "sha256": {
+    "workroom_ledger.cjs": "ebaf34d1722884575ce3050d569d726ba3df65cff7b2922ee86689fd643cb14e",
+    "canonical.cjs": "06622f4f35db9b3f09c2031f2e50dba5d0af393a00b252e90138e6db13d3c3a2",
+    "workroom_ledger.test.cjs": "f84a9bad3634b76683eacb49ae46c11974384a0b550d9d210777b92cab80a1a4",
+    "package.json": "39704b39bef4bb67c42beafa37fc04f807facb716166978956f518dceda4cba6",
+    "README.md": "4e057e35e1c87770c3a98312759f68510f3aa7a7096be9a8d7a374668f1c4920",
+    "LICENSE": "a21bfed9034d94d571b45e40c2931cf32be190bfd9f5fe9371f00acd9d037409"
+  }
+}
