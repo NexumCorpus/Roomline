@@ -11,7 +11,7 @@ import roaming_query as rq
 BASE=Path(__file__).resolve().parent
 MODES=b.MODES
 MODE_SPEC={
- 'private-owner-v1':{'guests':0,'audience':'private','owner':['hear-dot','send-mic'],'guest':[],'max_seconds':115,'evidence':'packaged_source_offline_tested','files':['build.ps1','setup.ps1','revoke.ps1','launch.ps1','new-arm.cjs','doctor.cjs','preflight.cjs','transport.cjs','gate.cjs','policy.cjs','package.json','package-lock.json','adapter/EndpointPolicy.cs','adapter/Program.cs','adapter/Roomline.Pcm.csproj','adapter/packages.lock.json']},
+ 'private-owner-v1':{'guests':0,'audience':'private','owner':['hear-dot','send-mic'],'guest':[],'max_seconds':115,'evidence':'packaged_source_offline_tested','files':['build.ps1','setup.ps1','revoke.ps1','launch.ps1','new-arm.cjs','doctor.cjs','preflight.cjs','transport.cjs','verification_budget.cjs','gate.cjs','policy.cjs','package.json','package-lock.json','adapter/EndpointPolicy.cs','adapter/Program.cs','adapter/Roomline.Pcm.csproj','adapter/packages.lock.json']},
  'private-listener-v1':{'guests':1,'audience':'private','owner':['hear-dot','send-mic'],'guest':['hear-dot'],'max_seconds':120,'evidence':'reported_bounded_transport','files':[]},
  'group-duplex-v1':{'guests':1,'audience':'private','owner':['hear-dot','send-mic'],'guest':['hear-dot','send-mic'],'max_seconds':120,'evidence':'reported_bounded_transport','files':[]},
  'public-general-duplex-v1':{'guests':2,'audience':'public','owner':['hear-dot','send-mic'],'guest':['hear-dot','send-mic'],'max_seconds':120,'evidence':'reported_public_demo','files':[]},

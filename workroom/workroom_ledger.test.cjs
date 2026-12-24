@@ -42,3 +42,15 @@ test('missing HEAD and stale recovery lock fail closed without creating replacem
 
 test('blind private writer cannot probe prior private refs without read scope; targeted accept needs current scope',t=>{const x=fixture(t),a=x.artifact('private-owner');denied(()=>x.append('proposal',{workId:WORK,objectiveCode:'review',evidenceRefs:[a]},DOT,'private-owner'),'reference_read_scope_denied');const p=x.propose(),pub=x.artifact();const h=x.append('handoff',{workId:WORK,targetActor:REVIEW,taskRef:p,artifactRef:pub,purposeCode:'review'});x.append('narrow_actor',{targetActor:REVIEW,writeKinds:['handoff_accept'],writeScopes:['public'],readScopes:[]},OWNER,'private-owner');denied(()=>x.append('handoff_accept',{workId:WORK,handoffRef:h,acceptanceCode:'accept'},REVIEW),'reference_read_scope_denied');});
 test('conflicting owner decisions preserved; reviewer cannot supersede owner verdict',t=>{const x=fixture(t),p=x.propose(),a=x.artifact(),r=x.append('result',{workId:WORK,proposalRef:p,outcomeCode:'completed',evidenceRefs:[a]});const one=x.append('decision',{workId:WORK,resultRef:r,decisionCode:'accept',evidenceRefs:[]},OWNER),two=x.append('decision',{workId:WORK,resultRef:r,decisionCode:'reject',evidenceRefs:[]},OWNER);denied(()=>x.append('supersession',{workId:WORK,targetRef:one,replacementRef:two,reasonCode:'revision',evidenceRefs:[]},REVIEW),'revision_authority');const v=x.l.inspect().publicView.filter(z=>z.kind==='decision');assert.equal(v.length,2);assert.ok(v.every(z=>!z.superseded));assert.deepEqual(v.map(z=>z.data.decisionCode),['accept','reject']);});
+
+test('transient staged HEAD replacement retry commits only after actual readback',t=>{
+ const x=fixture(t),headPath=path.join(x.root,'HEAD.json'),old=fs.readFileSync(headPath),original=fs.renameSync;let attempts=0;
+ try{fs.renameSync=(a,b)=>{if(b===headPath){assert(fs.readFileSync(b).equals(old));if(++attempts<3){const e=Error('fixture sharing violation');e.code=attempts===1?'EPERM':'EBUSY';throw e;}}return original(a,b);};const result=x.propose();assert.equal(result.seq,1);assert.equal(attempts,3);}finally{fs.renameSync=original;}
+ assert.equal(x.l.inspect().status,'verified');assert.equal(x.l.inspect().checkpoint.seq,1);
+});
+test('exhausted HEAD replacement preserves previous checkpoint, verified orphan recoverable only explicitly',t=>{
+ const x=fixture(t),headPath=path.join(x.root,'HEAD.json'),old=fs.readFileSync(headPath),original=fs.renameSync;let attempts=0;
+ try{fs.renameSync=(a,b)=>{if(b===headPath){attempts++;const e=Error('fixture sharing violation');e.code='EPERM';throw e;}return original(a,b);};assert.throws(()=>x.propose(),{code:'replace-transient-exhausted'});}finally{fs.renameSync=original;}
+ assert.equal(attempts,4);assert(fs.readFileSync(headPath).equals(old));const pending=x.l.inspect();assert.equal(pending.status,'recovery-required');assert.equal(pending.checkpoint.seq,0);assert.equal(pending.publicView.length,0);
+ const recovered=x.l.recover();assert.equal(recovered.status,'recovered_verified_orphan');assert.equal(recovered.checkpoint.seq,1);
+});

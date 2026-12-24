@@ -5,6 +5,7 @@ const {Gate}=require('./gate.cjs');
 const crypto=require('node:crypto');
 const {TTL,validConfig,validArm,boundedRead,cutoff}=require('./policy.cjs');
 const {inspectConfig}=require('./preflight.cjs');
+const {readWithBudget}=require('./verification_budget.cjs');
 const ROOT=__dirname,ARM=path.join(ROOT,'ARM-PCM.json'),CONFIG=path.join(ROOT,'config.json'),LOCK=path.join(ROOT,'.session-lock');
 const FRAME_BYTES=3840,SILENCE=Buffer.alloc(FRAME_BYTES),MAX_FRAMES=8;
 function readArm(config) {
@@ -92,9 +93,7 @@ async function main(){
     client=new discord.Client({intents:[discord.GatewayIntentBits.Guilds,discord.GatewayIntentBits.GuildVoiceStates]});
     client.on('error',stop);client.on('shardDisconnect',stop);client.on('shardReconnecting',stop);client.on('invalidated',stop);
     await client.login(token);for(let i=0;i<100&&!client.isReady()&&localOK();i++)await new Promise(r=>setTimeout(r,50));if(done||!localOK()||!client.isReady()||client.user?.id!==a.bot||client.user?.bot!==true)throw Error('identity or arm mismatch');
-    guild=await client.guilds.fetch(a.guild);if(!localOK())throw Error('arm changed');room=await guild.channels.fetch(a.room,{force:true});
-    if(!localOK())throw Error('arm changed');if(!participantIdentity(await guild.members.fetch(a.owner),a))throw Error('owner account not verified nonbot');
-    if(done||!localOK()||guild.voiceStates.cache.get(a.bot)?.channelId||!privateRoom(roomMeta(guild,room,a,discord),a,false))throw Error('room not private/owner-only');
+    // Observe target gateway changes before any potentially backlogged REST verification.
     client.on('voiceStateUpdate',(oldV,newV)=>{
       if(oldV.guild.id!==a.guild)return;
       if(!ready){if((oldV.channelId===a.room||newV.channelId===a.room)&&newV.id!==a.bot)stop();return;}
@@ -106,8 +105,17 @@ async function main(){
     client.on('roleUpdate',(oldR,newR)=>{if(newR.guild.id===a.guild)stop();});
     client.on('roleDelete',r=>{if(r.guild.id===a.guild)stop();});
     client.on('guildDelete',g=>{if(g.id===a.guild)stop();});
-    if(!localOK())throw Error('arm changed');
+    // All startup reads share one short verification budget within the
+    // original immutable arm; never poll or automatically join on 429.
+    const verificationDeadline=Math.min(lease.deadline,performance.now()+15000);
+    const verifyRead=read=>readWithBudget(read,{deadline:verificationDeadline,stillAuthorized:localOK});
+    guild=await verifyRead(()=>client.guilds.fetch(a.guild));
+    room=await verifyRead(()=>guild.channels.fetch(a.room,{force:true}));
+    const ownerMember=await verifyRead(()=>guild.members.fetch({user:a.owner,force:true}));
+    if(!participantIdentity(ownerMember,a))throw Error('owner account not verified nonbot');
+    if(done||!localOK()||performance.now()>=verificationDeadline||guild.voiceStates.cache.get(a.bot)?.channelId||!privateRoom(roomMeta(guild,room,a,discord),a,false))throw Error('room not private/owner-only');
     // Explicit channel only; no user-account automation or automatic rejoin.
+    if(!localOK()||performance.now()>=verificationDeadline)throw Error('verification no longer current');
     conn=voice.joinVoiceChannel({guildId:a.guild,channelId:a.room,adapterCreator:guild.voiceAdapterCreator,selfDeaf:false,selfMute:false});
     conn.on('error',stop);
     conn.on('stateChange',(oldS,newS)=>{

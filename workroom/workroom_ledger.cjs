@@ -3,6 +3,7 @@
 // arbitrary artifact paths, process execution or native account access.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {canonical}=require('./canonical.cjs');
+const {replaceFileBounded}=require('./atomic_replace.cjs');
 const WK=['proposal','artifact_ref','result','decision','correction','supersession','handoff','handoff_accept'];
 const CK=['revoke_actor','narrow_actor'];
 const KINDS=[...WK,...CK], SCOPES=['public','private-owner'];
@@ -33,7 +34,7 @@ function readCanonical(p,max=MAX_RECORD){let raw;try{raw=regFile(p,max);}catch(e
 function fsyncDir(dir){let fd;try{fd=fs.openSync(dir,'r');fs.fsyncSync(fd);return true;}catch{return false;}finally{if(fd!==undefined)fs.closeSync(fd);}}
 function writeTemp(dir,prefix,value){const p=path.join(dir,`${prefix}-${crypto.randomBytes(12).toString('hex')}.tmp`),raw=Buffer.from(canonical(value)+'\n');ensure(raw.length<=MAX_RECORD,'record_size');let fd;try{fd=fs.openSync(p,'wx',0o600);fs.writeFileSync(fd,raw);fs.fsyncSync(fd);}finally{if(fd!==undefined)fs.closeSync(fd);}return p;}
 function createRecord(dir,name,value,prefix){const tmp=writeTemp(dir,prefix,value),target=path.join(dir,name);try{fs.linkSync(tmp,target);fs.unlinkSync(tmp);fsyncDir(dir);}catch(e){try{fs.unlinkSync(tmp);}catch{}throw e;}}
-function replaceHead(root,head){const tmp=writeTemp(root,'.head',head);try{fs.renameSync(tmp,filePath(root,'HEAD.json'));fsyncDir(root);}catch(e){try{fs.unlinkSync(tmp);}catch{}throw e;}}
+function replaceHead(root,head,prior){const tmp=writeTemp(root,'.head',head);try{replaceFileBounded(tmp,filePath(root,'HEAD.json'),Buffer.from(canonical(prior)+'\n'));fsyncDir(root);}catch(e){try{fs.unlinkSync(tmp);}catch{}throw e;}}
 function dirSafe(p){const s=fs.lstatSync(p);ensure(s.isDirectory()&&!s.isSymbolicLink(),'unsafe_directory');}
 function ensureRoot(root){ensure(typeof root==='string'&&path.isAbsolute(root),'absolute_root_required');dirSafe(root);dirSafe(filePath(root,'events'));}
 function checkpoint(h,head){return {workroomId:h.workroomId,policyDigest:h.policyDigest,seq:head.seq,digest:head.digest};}
@@ -93,13 +94,13 @@ class WorkroomLedger{
   if(fs.existsSync(filePath(this.root,'recovery.lock')))fail('recovery_busy');const now=this.clock(),x=inspectInternal(this.root,this.config,now,this.expectedCheckpoint);ensure(!x.pending,'recovery_required');ensure(x.state.head.seq<MAX_EVENTS,'journal_full');
   // Verify semantic admission against current state before publishing any file.
   admit(envelope,x.state,x.c,now,now,false);const rec=recordFor(envelope,x.state,now);createRecord(filePath(this.root,'events'),eventName(rec.seq),rec,'.event');
-  if(this.faultInjector)this.faultInjector('after-event-publish');replaceHead(this.root,{schema:1,seq:rec.seq,digest:rec.digest});const cp=checkpoint(x.h,{seq:rec.seq,digest:rec.digest});this.expectedCheckpoint=cp;return {seq:rec.seq,digest:rec.digest,checkpoint:cp,status:'committed_metadata'};
+  if(this.faultInjector)this.faultInjector('after-event-publish');replaceHead(this.root,{schema:1,seq:rec.seq,digest:rec.digest},x.state.head);const cp=checkpoint(x.h,{seq:rec.seq,digest:rec.digest});this.expectedCheckpoint=cp;return {seq:rec.seq,digest:rec.digest,checkpoint:cp,status:'committed_metadata'};
  }finally{release(lock);}}
  recover({expectedLockDigest=null,writerStoppedConfirmed=false}={}){
   ensureRoot(this.root);const lock=acquire(this.root,'recovery.lock',this.clock);try{
    const w=lockInfo(this.root);if(w.state==='present')ensure(writerStoppedConfirmed===true&&hex(expectedLockDigest)&&expectedLockDigest===w.digest,'stale_lock_not_authorized');else ensure(w.state==='absent','unreadable_lock');
    const x=inspectInternal(this.root,this.config,this.clock(),this.expectedCheckpoint);let head=x.state.head;
-   if(x.pending){head={schema:1,seq:x.pending.seq,digest:x.pending.digest};replaceHead(this.root,head);}
+   if(x.pending){head={schema:1,seq:x.pending.seq,digest:x.pending.digest};replaceHead(this.root,head,x.state.head);}
    if(w.state==='present'){ensure(lockInfo(this.root).digest===expectedLockDigest,'lock_changed');fs.unlinkSync(filePath(this.root,'writer.lock'));}
    const cp=checkpoint(x.h,head);this.expectedCheckpoint=cp;return {status:x.pending?'recovered_verified_orphan':'verified_no_orphan',checkpoint:cp};
   }finally{release(lock);}}

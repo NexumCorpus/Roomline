@@ -1,6 +1,6 @@
 # Roomline developer workflow
 
-This development candidate starts from the exact published 0.4.0-alpha.1 commit `a3d53f830390ce6919c1b72304d6f745796e2f70`. No active install is modified. It builds on portable policy, supplied metadata, and optional Windows transport as independent modules.
+This development candidate starts from the exact published 0.5.0-alpha.1 commit `7a01e82504633237c4914d9f6245b58b60681713`. No active install is modified. It builds on portable policy, supplied metadata, and optional Windows transport as independent modules.
 
 ## Choose the least-powerful command
 
@@ -50,3 +50,5 @@ See [workroom integration](WORKROOM.md) for the exact local trust directory, pub
 [Owner continuity](OWNER-CONTINUITY.md) is independent of signed workroom authority and live voice. Its opt-in MCP reader takes no paths/content from model callers; explicit host root/scope/head and approved optional handoff digest are required.
 
 [Roaming policy](ROAMING.md) implements signed fixture metadata only; no new actual transport mode or native plugin registration is bundled.
+
+The [0.5.1 patch notes](PATCH-0.5.1.md) document only public startup verification and the workroom HEAD replacement. No live group transport or indefinite qualification is implied.

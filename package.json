@@ -1,6 +1,6 @@
 {
   "name": "roomline-policy-core",
-  "version": "0.5.0-alpha.1",
+  "version": "0.5.1-alpha.1",
   "private": true,
   "description": "Experimental consent and turn policy primitives for native-assistant audio transport",
   "type": "commonjs",

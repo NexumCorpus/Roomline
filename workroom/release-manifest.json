@@ -1,11 +1,13 @@
 {
   "status": "local durable fixture-qualified MIT candidate, not published",
   "sha256": {
-    "workroom_ledger.cjs": "ebaf34d1722884575ce3050d569d726ba3df65cff7b2922ee86689fd643cb14e",
+    "workroom_ledger.cjs": "90f7810923d1600bed2f3e8be6348a7bff7287a448b3820909cb1913f01406fc",
     "canonical.cjs": "06622f4f35db9b3f09c2031f2e50dba5d0af393a00b252e90138e6db13d3c3a2",
-    "workroom_ledger.test.cjs": "f84a9bad3634b76683eacb49ae46c11974384a0b550d9d210777b92cab80a1a4",
-    "package.json": "39704b39bef4bb67c42beafa37fc04f807facb716166978956f518dceda4cba6",
-    "README.md": "4e057e35e1c87770c3a98312759f68510f3aa7a7096be9a8d7a374668f1c4920",
-    "LICENSE": "a21bfed9034d94d571b45e40c2931cf32be190bfd9f5fe9371f00acd9d037409"
+    "workroom_ledger.test.cjs": "11b74b62667c24347c6cc7b10d16ec0222e80949cd653913bf1c724601ca9c19",
+    "package.json": "1e89bbc7e06cf8f837b18eadb7876580d397dc8c95226ef64f269509dcd36d7e",
+    "README.md": "e493e7c8d27c57d00e0226109d730d691a0733efc2f46851b68de20c8dfb71f2",
+    "LICENSE": "a21bfed9034d94d571b45e40c2931cf32be190bfd9f5fe9371f00acd9d037409",
+    "atomic_replace.cjs": "e69fb1ead903b8dd9b28d08187de5ef0df9eae85e1e6b518193e4c18e68b4085",
+    "atomic_replace.test.cjs": "7ba7e85370e5098b9a49dae25f88eb7439b7d11e5f498b40f126f448f37daa9b"
   }
 }

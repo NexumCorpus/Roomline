@@ -1,7 +1,7 @@
 {
   "name": "Roomline",
-  "version": "0.5.0-alpha.1",
-  "status": "experimental source alpha; scoped standing reaction/explicit consent and room transition metadata",
+  "version": "0.5.1-alpha.1",
+  "status": "experimental source alpha; private startup verification and bounded workroom atomic HEAD replacement patch",
   "distribution": "experimental-source-alpha; remote publication status documented by GitHub release",
   "packageScope": "portable voice/turn policy, supplied-state MCP, signed multi-agent workroom, separate owner-direction continuity policy and opt-in metadata, optional private-owner Windows source, explicit isolated operator workflow; not live-qualified",
   "runtime": {
@@ -37,14 +37,15 @@
         "node tools/roomline.cjs continuity-demo",
         "node --test roaming/roaming_policy.test.cjs",
         "python -B mcp/test_roaming_stdio.py",
-        "node tools/roomline.cjs roaming-demo"
+        "node tools/roomline.cjs roaming-demo",
+        "node --test transport-windows/verification_budget.test.cjs workroom/atomic_replace.test.cjs workroom/workroom_ledger.test.cjs"
       ],
       "policyCorePassingSuites": 5,
       "roomSenseFictionalFixtures": 23,
       "pythonMcpAdaptedCases": 17,
       "pythonIndependentStdioCases": 3,
       "mediaOrNetworkUsed": false,
-      "transportNodeCases": 11,
+      "transportNodeCases": 21,
       "transportDotNetGroups": 17,
       "transportCleanBuild": "passed complete isolated cache-only build.ps1: pinned npm with no lifecycle scripts, locked local-only NuGet restore/build, Node/adapter fixture checks and pinned imports",
       "developerWorkflowCases": 8,
@@ -54,8 +55,8 @@
       "developerWorkflowStagesPassed": 16,
       "independentAcceptanceProbesPassing": 14,
       "independentAcceptanceBaselinePassing": 9,
-      "independentAcceptanceStatus": "inherited v0.4 owner continuity independently 12/12; v0.5 roaming policy independently 41/41 incl private-owner and owner-silent regressions, own 16; 10-check demo and three actual read-only MCP stdio cases passed",
-      "workroomLedgerCases": 21,
+      "independentAcceptanceStatus": "v0.5 prior roaming independent 41/41; v0.5.1 independent startup helper 13/13 and atomic helper 8/8; focused local 10 rate, 7 atomic + 23 workroom ledger passed",
+      "workroomLedgerCases": 23,
       "workroomReaderCases": 3,
       "workroomMcpStdioCases": 3,
       "workroomDemoChecks": 14,
@@ -73,7 +74,11 @@
       "roamingPolicyCases": 16,
       "roamingIndependentCases": 41,
       "roamingDemoChecks": 10,
-      "roamingMcpStdioCases": 3
+      "roamingMcpStdioCases": 3,
+      "verificationBudgetCases": 10,
+      "atomicReplaceCases": 7,
+      "independentVerificationBudgetCases": 13,
+      "independentAtomicReplaceCases": 8
     },
     "localPrototype": {
       "ownerDuplexMedia": "observed separately",
@@ -92,7 +97,9 @@
       "workroom": "local signed metadata journal, external checkpoint prefix, exact scoped handoff/acceptance, durable process fixtures, optional public read-only MCP; no underlying artifact/content truth, native actor identity, OS isolation, guaranteed power-loss durability or live integration",
       "operatorOnboarding": "advisory prerequisites and explicitly requested isolated cached locked build with independently supplied manifest digest; integrated v0.3 staging install succeeded (3156 build hashes) and exact byte reuse changed:false; installed workroom-demo 14 checks passed; no drivers/routes/media/native registration",
       "ownerContinuity": "host-supplied scoped owner-event assertions; local unkeyed hash-chain and independent expected head; partial correction, private local handoff review and optional two metadata-only MCP tools; no native identity, progress/completion, memory, OS isolation, action/disclosure authority, or live integration",
-      "roaming": "portable signed adapter-attested standing reaction/explicit grants and cross-source withdrawal; separate owner disable and machine-bound retired/fresh epochs, exact fresh snapshot/speaker/roster and no private context carry; metadata-only plan, no live room/audio, native identity, consent truth, automatic join or durable live adapter"
+      "roaming": "portable signed adapter-attested standing reaction/explicit grants and cross-source withdrawal; separate owner disable and machine-bound retired/fresh epochs, exact fresh snapshot/speaker/roster and no private context carry; metadata-only plan, no live room/audio, native identity, consent truth, automatic join or durable live adapter",
+      "startupVerification": "public private-owner adapter startup guild/channel/member reads only; shared <=15-second rate-aware budget inside original arm; early gateway stop listeners, monotonic/revocation checks and stale-result refusal; no live qualification or continuous standing reaction polling",
+      "workroomAtomicReplace": "same-directory fsynced staged HEAD, trusted caller lock, exact prior/staged/readback checks, bounded sharing retry, explicit orphan recovery on failure; not general atomic CAS or power-loss guarantee"
     }
   },
   "sources": {
@@ -101,20 +108,20 @@
     "thirdPartyRuntimeBinariesIncluded": false
   },
   "review": {
-    "leakScan": "source audit passed: no literal account IDs outside verified cryptographic digests, personal paths/names, email, token shapes, secret assignments, private key material, runtime/binary/media or private state; synthetic test identities only",
+    "leakScan": "source audit passed: no private account IDs, names, paths, emails, credentials, raw private records/logs, local runtime/binaries/media; only known cryptographic digest fields excluded from literal ID checks",
     "hashManifest": "SHA256SUMS (every other staged file; manifest digest available separately)",
     "publication": "verified at staging; remote status documented by GitHub release"
   },
   "inventory": {
     "manifestIncludes": "all relative files except SHA256SUMS itself",
-    "expectedFilesIncludingHashManifest": 96
+    "expectedFilesIncludingHashManifest": 101
   },
   "license": "MIT",
   "copyright": "2026 Nexum Corpus",
   "officialAffiliation": false,
   "base": {
-    "releaseVersion": "0.4.0-alpha.1",
-    "commit": "a3d53f830390ce6919c1b72304d6f745796e2f70",
-    "verifiedTrackedFiles": 88
+    "releaseVersion": "0.5.0-alpha.1",
+    "commit": "7a01e82504633237c4914d9f6245b58b60681713",
+    "verifiedTrackedFiles": 96
   }
 }

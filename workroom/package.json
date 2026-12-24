@@ -1,11 +1,15 @@
 {
   "name": "roomline-workroom-ledger",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Durable signed metadata-only multi-agent workroom policy candidate",
   "license": "MIT",
   "main": "workroom_ledger.cjs",
-  "engines": {"node": ">=18"},
-  "scripts": {"test": "node --test workroom_ledger.test.cjs"},
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test workroom_ledger.test.cjs atomic_replace.test.cjs"
+  },
   "dependencies": {}
 }

@@ -2,7 +2,7 @@
   "version": "5.0.0-portable-alpha.1",
   "status": "read-only fixture export; no native registration",
   "sha256": {
-    "server.py": "19a5239a963d5da0cbe1d51efff677ec30af57ae28c0b62e6f7595c18f342dd6",
+    "server.py": "d3a14a0561ee91f69f4e2aafc76d4ed19b270da2b8fac3b37ce89fd1979c1dd1",
     "base_control.py": "bb4894f16707c015025486358cc5808ff48e61530e7380eadb69002a80300ff0",
     "test_server.py": "b9d4f3728fd6afe9865785e70001d9940489ad95b256b251ee3d97c96f41cd26",
     "README.md": "48085f7f251ff20772478eca97c5fdadb9a65399566c695a5072c5eba608e699",

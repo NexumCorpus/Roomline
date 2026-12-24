@@ -1,8 +1,8 @@
 {
   "schema": "roomline.product.v1",
-  "productVersion": "0.5.0-alpha.1",
-  "baseVersion": "0.4.0-alpha.1",
-  "baseCommit": "a3d53f830390ce6919c1b72304d6f745796e2f70",
+  "productVersion": "0.5.1-alpha.1",
+  "baseVersion": "0.5.0-alpha.1",
+  "baseCommit": "7a01e82504633237c4914d9f6245b58b60681713",
   "affiliation": "independent",
   "modules": [
     {
@@ -31,7 +31,7 @@
       "id": "transport-windows-private",
       "maturity": "offline-source-only",
       "dependencies": [],
-      "scope": "Optional exact private owner-only Windows bot/audio source, stable endpoint identity, redacted metadata preflight, locked cached setup/build and revocation controls",
+      "scope": "Optional exact private owner-only Windows bot/audio source, stable endpoint identity, redacted metadata preflight, locked cached setup/build and revocation controls; bounded rate-aware startup metadata read verification",
       "entry": "transport-windows/launch.ps1",
       "verify": "windows-transport",
       "ceiling": "Exact distributable has no live qualification; no group, public, silent, or lease modes."
@@ -49,7 +49,7 @@
       "id": "workroom-ledger",
       "maturity": "offline-verified",
       "dependencies": [],
-      "scope": "Durable signed actor metadata, externally retained checkpoint, crash/orphan/concurrent writer verification, precise refs, decisions and recipient-specific handoff",
+      "scope": "Durable signed actor metadata, externally retained checkpoint, crash/orphan/concurrent writer verification, precise refs, decisions and recipient-specific handoff; bounded same-directory atomic HEAD replacement",
       "entry": "workroom/workroom_ledger.cjs",
       "verify": "workroom-ledger",
       "ceiling": "Trust provisioning, native actor identity, OS isolation, underlying artifact/content truth and power-loss durability depend on external verification."

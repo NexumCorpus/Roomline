@@ -1,7 +1,7 @@
 # Roomline
 ### Discord voice bridge for native assistants — experimental source alpha
 
-**Version:** 0.5.0-alpha.1 · experimental source alpha · independently built and offline-tested
+**Version:** 0.5.1-alpha.1 · experimental source alpha · independently built and offline-tested
 
 Roomline transports the **existing voice of a native assistant call** into an explicitly authorized private Discord conversation. It does not create a different assistant, generate speech, expose a hidden assistant endpoint, or claim an official integration or affiliation with OpenAI, Discord, or any audio-device vendor.
 
@@ -21,6 +21,10 @@ This source candidate has independent, separately scoped parts:
 | Developer workflow | Source integrity, runtime doctor, synthetic quickstart with optional MCP stdio, durable two-writer demo, fixed test orchestration |
 
 No credentials, actual account IDs, media, call transcripts, installed dependencies, active arms, personal config or binaries are included.
+
+## 0.5.1 reliability patch
+
+[Release notes](docs/PATCH-0.5.1.md): bounded, rate-aware private-owner startup metadata verification and bounded atomic workroom HEAD replacement under existing writer lock. No new live voice or native connector modes.
 
 ## Offline quickstart
 
@@ -92,7 +96,7 @@ For the optional Windows transport, follow [its separate README](transport-windo
 
 A separate development prototype demonstrated audible native-call duplex operation and multi-account reception under manually verified routing and participant conditions. The portable source package has **not** been live-tested.
 
-Offline checks passed: 5 policy-core suites; 23 Room Sense fixtures; 29 Python MCP cases including 12 real stdio cases; 11 Windows transport Node tests; 9 PCM/arm plus 8 endpoint-policy .NET groups; 26 collaboration fixtures; 21 durable workroom ledger fixtures; 3 workroom reader tests; 12 onboarding/packet fixtures; 15 owner continuity fixtures; 16 roaming policy fixtures; 8 developer-workflow tests; 9 policy and 6 MCP quickstart checks plus a 14-check signed workroom demo 12-check owner continuity demo and 10-check roaming demo. A clean cache-only dependency install, pinned dependency imports, .NET build and PowerShell syntax parse also passed. A separate explicit v0.3 staging qualification built an isolated target, verified 3,156 recorded build artifact hashes on reuse (no writes), then ran the installed 14-check workroom demo; no native registration or actual routes were verified. No suite joins Discord, captures or plays device audio, or calls a model. Independent standing consent/roaming acceptance passed 41/41, including private-owner exact roster and owner-silent guest-source denial. Independent owner continuity acceptance passed 12/12 on integrated source, including exact partial correction; independent durable workroom acceptance passed 18/18 and integrated week-style acceptance passed 20/20, including actual MCP public/private/tamper checks and downstream review after evidence changes.
+Offline checks passed: 5 policy-core suites; 23 Room Sense fixtures; 29 Python MCP cases including 12 real stdio cases; 21 Windows transport Node tests (including 10 startup verification fixtures); 9 PCM/arm plus 8 endpoint-policy .NET groups; 26 collaboration fixtures; 23 durable workroom ledger fixtures and 7 atomic replacement tests; 3 workroom reader tests; 12 onboarding/packet fixtures; 15 owner continuity fixtures; 16 roaming policy fixtures; 8 developer-workflow tests; 9 policy and 6 MCP quickstart checks plus a 14-check signed workroom demo 12-check owner continuity demo and 10-check roaming demo. A clean cache-only dependency install, pinned dependency imports, .NET build and PowerShell syntax parse also passed. A separate explicit v0.3 staging qualification built an isolated target, verified 3,156 recorded build artifact hashes on reuse (no writes), then ran the installed 14-check workroom demo; no native registration or actual routes were verified. No suite joins Discord, captures or plays device audio, or calls a model. Independent standing consent/roaming acceptance passed 41/41, including private-owner exact roster and owner-silent guest-source denial. Independent owner continuity acceptance passed 12/12 on integrated source, including exact partial correction; independent durable workroom acceptance passed 18/18 and integrated week-style acceptance passed 20/20, including actual MCP public/private/tamper checks and downstream review after evidence changes.
 
 Native utterance-clock calibration, general speaker-name recognition, continuous native-call awareness, audio route exclusivity, perfect shared-context isolation, newcomer exclusion, and end-to-end live latency remain unestablished for this package. An online bot or installed decoder is not proof that media crossed the bridge.
 

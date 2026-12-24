@@ -54,3 +54,8 @@ node --test workroom_ledger.test.cjs
 ```
 
 21 fixtures: write/reopen, historical replay and current expiry/tombstones, tampered signature/wrong role/key, public/private isolation, blinded writer, corrected/superseded evidence, conflicting owner verdicts, actor scope narrowing, targeted handoff+accept across restart, duplicate public key/private key refusal, external checkpoint rollback, corrupted/truncated/missing state, real child-process crash after event publication+explicit recovery, concurrent separate child writers (one commit), and signed read access. Tests create and clean only temporary fictional ledgers. No live registration, native identity assertion or publication.
+
+
+## HEAD replacement patch
+
+Under the existing trusted local workroom writer/recovery lock, the staged next HEAD is written and fsynced in the same directory. The replacement helper checks the exact known prior HEAD bytes and staged bytes before each atomic rename attempt. It retries only EPERM, EACCES or EBUSY (short bounded 15/35/75 ms waits), never removes the current target to force the operation, and checks exact new bytes after success. Exhausted transient retry leaves the previous HEAD intact; the published next event is a verified orphan visible only through explicit recovery. This is not a general compare-and-swap against arbitrary processes that ignore the writer lock, nor a guarantee of power-loss durability. Offline tests simulate sharing errors and verify actual same-directory replacement, prior/staged mutation denial, exhaustion and explicit recovery.

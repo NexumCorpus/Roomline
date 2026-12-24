@@ -1,10 +1,10 @@
 {
   "name": "roomline-transport-candidate",
-  "version": "0.2.0-alpha.1",
+  "version": "0.2.1-alpha.1",
   "description": "Locally armed Windows private owner-only audio transport candidate",
   "main": "transport.cjs",
   "scripts": {
-    "test": "node --test transport.test.cjs",
+    "test": "node --test transport.test.cjs verification_budget.test.cjs",
     "doctor": "node doctor.cjs"
   },
   "keywords": [],

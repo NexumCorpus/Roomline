@@ -13,7 +13,7 @@ const allowedRelative=x=>typeof x==='string'&&x.length>0&&x.length<=240&&/^[A-Za
 const modulesSchema=['id','maturity','dependencies','scope','entry','verify','ceiling'];
 const maturities=new Set(['offline-verified','offline-stdio-verified','offline-source-only','proposed','unqualified']);
 const verifyIds=new Set(['policy-core','mcp','windows-transport','developer-workflow','collaboration','workroom-ledger','workroom-reader','operator-onboarding','owner-continuity','roaming-policy']);
-const fixedMeta={schema:'roomline.product.v1',productVersion:'0.5.0-alpha.1',baseVersion:'0.4.0-alpha.1',baseCommit:'a3d53f830390ce6919c1b72304d6f745796e2f70',affiliation:'independent'};
+const fixedMeta={schema:'roomline.product.v1',productVersion:'0.5.1-alpha.1',baseVersion:'0.5.0-alpha.1',baseCommit:'7a01e82504633237c4914d9f6245b58b60681713',affiliation:'independent'};
 function fail(code,message,detail={}){return {ok:false,code,message,...detail};}
 function hash(b){return crypto.createHash('sha256').update(b).digest('hex');}
 function exact(obj,keys){return obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>own(obj,k));}
@@ -169,13 +169,13 @@ function testAll(root=ROOT,{mcp=true,windows=false}={}){
   step('policy-core',process.execPath,['--test',...fs.readdirSync(path.join(root,'test')).filter(n=>/\.test\.cjs$/.test(n)).sort().map(n=>path.join('test',n))]);
   step('room-sense',process.execPath,['--test','mcp/room_sense.test.cjs']);
   step('collaboration-policy',process.execPath,['--test','collaboration/roomline_collaboration.test.cjs']);
-  step('workroom-ledger',process.execPath,['--test','workroom/workroom_ledger.test.cjs']);
+  step('workroom-ledger',process.execPath,['--test','workroom/workroom_ledger.test.cjs','workroom/atomic_replace.test.cjs']);
   step('workroom-reader',process.execPath,['--test','tools/workroom-read.test.cjs']);
   step('operator-onboarding',process.execPath,['--test','tools/operator-onboard.test.cjs']);
   step('owner-continuity',process.execPath,['--test','owner-continuity/owner-continuity.test.cjs']);
   step('roaming-policy',process.execPath,['--test','roaming/roaming_policy.test.cjs']);
   step('developer-workflow',process.execPath,['--test','tools/roomline.test.cjs']);
-  step('private-transport-js',process.execPath,['--test','transport-windows/transport.test.cjs']);
+  step('private-transport-js',process.execPath,['--test','transport-windows/transport.test.cjs','transport-windows/verification_budget.test.cjs']);
   if(mcp&&python){step('mcp-fixtures',python.exe,[...python.args,'-B','mcp/test_server.py']);step('mcp-stdio',python.exe,[...python.args,'-B','mcp/test_stdio.py']);step('mcp-workroom-stdio',python.exe,[...python.args,'-B','mcp/test_workroom_stdio.py']);step('mcp-owner-continuity-stdio',python.exe,[...python.args,'-B','mcp/test_owner_continuity_stdio.py']);step('mcp-roaming-stdio',python.exe,[...python.args,'-B','mcp/test_roaming_stdio.py']);}
   else steps.push({id:'mcp-python',status:mcp?'blocked':'skipped',action:mcp?'Install Python >=3.10 and retry.':'Explicitly omitted by --node-only.'});
   if(windows){
@@ -184,7 +184,7 @@ function testAll(root=ROOT,{mcp=true,windows=false}={}){
       const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'roomline-offline-'));
       try{
         const src=path.join(root,'transport-windows'),dst=path.join(tmp,'transport-windows');
-        const names=['.gitignore','build.ps1','config.example.json','doctor.cjs','gate.cjs','launch.ps1','new-arm.cjs','package.json','package-lock.json','policy.cjs','preflight.cjs','README.md','revoke.ps1','setup.ps1','transport.cjs','transport.test.cjs','adapter/EndpointPolicy.cs','adapter/Program.cs','adapter/Roomline.Pcm.csproj','adapter/packages.lock.json'];
+        const names=['.gitignore','build.ps1','config.example.json','doctor.cjs','gate.cjs','launch.ps1','new-arm.cjs','package.json','package-lock.json','policy.cjs','preflight.cjs','README.md','revoke.ps1','setup.ps1','transport.cjs','transport.test.cjs','verification_budget.cjs','verification_budget.test.cjs','adapter/EndpointPolicy.cs','adapter/Program.cs','adapter/Roomline.Pcm.csproj','adapter/packages.lock.json'];
         for(const name of names){const dest=path.join(dst,name);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(src,name),dest);}
         step('optional-windows-locked-offline-build','powershell.exe',['-NoProfile','-NonInteractive','-File','build.ps1','-Offline'],dst,240000);
       }finally{fs.rmSync(tmp,{recursive:true,force:true});}

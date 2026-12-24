@@ -43,7 +43,7 @@ For low-latency metadata publish a bounded private snapshot only on turn open/cl
 | M3 — Group native call | Local prototype observed; package unqualified | Exact roster, per-account reception, overlap suppression, newcomer/revocation test, audience isolation |
 | M4 — Silent mode | Offline policy coverage here; no silent adapter included | Owner-only input, no outgoing player/capture, private reply, no other subscriptions |
 | M5 — Native handoff integration | Portable read-only stdio MCP fixture checks passed; native registration and live handoff unqualified | Supported interface, current audience, calibrated utterance clock or unassigned speaker, independent evidence |
-| M6 - Distribution | MIT-licensed experimental v0.5 source alpha; remote status documented by GitHub release | Portable adapter, dependency review, leak scan, manifest, and independently verified remote release; no live qualification implied |
+| M6 - Distribution | MIT-licensed experimental v0.5.1 source alpha; remote status documented by GitHub release | Portable adapter, dependency review, leak scan, manifest, and independently verified remote release; no live qualification implied |
 
 | M7 - Collaboration | Pure signed adapter-attested policy and 26 offline fixtures; no live mapper or persistence | Independently trusted event mapping, durable replay/tombstone boundaries, actual consent/native identity and fresh recipient authorization; metadata-only handoff cannot auto-deliver |
 
@@ -53,6 +53,8 @@ For low-latency metadata publish a bounded private snapshot only on turn open/cl
 | M10 - Owner continuity | Local scoped owner-event assertions, independently pinned unkeyed chain and private handoff hash; 12-check interruption/correction demo and optional two metadata-only MCP queries | Independently trusted source/owner attribution, explicit approved scope and checkpoint retention, current authorization for each effect; no native memory or completion proof |
 
 | M11 - Standing consent and roaming | Signed synthetic reaction/explicit informed receipts, cross-source and independent owner revocation, external checkpoint replay, fresh source/target plan and read-only MCP fixture | Trusted real interaction/transport mapping, current retained revocation checkpoint, actual native call/route/speaker/consent, separate admission; no new public/silent transport or automatic movement |
+
+0.5.1 patch: bounded startup read verification guards the existing private-owner metadata preflight; exact prior/staged-byte replacement guards the trusted-local workroom HEAD under its existing writer lock. Neither adds an actual recurring reaction monitor, new live room mode, general external compare-and-swap, or indefinite voice qualification. See [patch notes](PATCH-0.5.1.md).
 
 No milestone promotes another just because a hash, file, login or test exists. The included private transport still requires independent end-to-end live qualification; broader live modes are outside this alpha.
 
