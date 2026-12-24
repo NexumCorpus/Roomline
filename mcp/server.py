@@ -8,7 +8,7 @@ import base_control as b
 BASE=Path(__file__).resolve().parent
 MODES=b.MODES
 MODE_SPEC={
- 'private-owner-v1':{'guests':0,'audience':'private','owner':['hear-dot','send-mic'],'guest':[],'max_seconds':120,'evidence':'reported_bounded_transport','files':[]},
+ 'private-owner-v1':{'guests':0,'audience':'private','owner':['hear-dot','send-mic'],'guest':[],'max_seconds':115,'evidence':'packaged_source_offline_tested','files':['build.ps1','setup.ps1','revoke.ps1','launch.ps1','new-arm.cjs','doctor.cjs','preflight.cjs','transport.cjs','gate.cjs','policy.cjs','package.json','package-lock.json','adapter/EndpointPolicy.cs','adapter/Program.cs','adapter/Roomline.Pcm.csproj','adapter/packages.lock.json']},
  'private-listener-v1':{'guests':1,'audience':'private','owner':['hear-dot','send-mic'],'guest':['hear-dot'],'max_seconds':120,'evidence':'reported_bounded_transport','files':[]},
  'group-duplex-v1':{'guests':1,'audience':'private','owner':['hear-dot','send-mic'],'guest':['hear-dot','send-mic'],'max_seconds':120,'evidence':'reported_bounded_transport','files':[]},
  'public-general-duplex-v1':{'guests':2,'audience':'public','owner':['hear-dot','send-mic'],'guest':['hear-dot','send-mic'],'max_seconds':120,'evidence':'reported_public_demo','files':[]},
@@ -17,13 +17,14 @@ MODE_SPEC={
  'public-general-lease-v1':{'guests':2,'audience':'public','owner':['hear-dot','send-mic'],'guest':['hear-dot','send-mic'],'max_seconds':900,'evidence':'staged_lease_not_live_qualified_here','files':[]},
 }
 CAPS={
- 'voice-transport':{'status':'reported_demonstrated','scope':'Separate explicit local audio routing and Discord bot transport of a native call.','evidence':'prior owner/public bounded trial reported by controller','ceiling':'Not an official Discord Dot connector or proof of current connectivity.'},
+ 'voice-transport':{'status':'packaged_source_offline_tested','scope':'Optional private owner-only transport source; separate historical lab owner/group trials.','evidence':'Exact candidate built and tested offline; independent live qualification absent','ceiling':'Not an official native connector, live deployment proof or shipped group/public transport.'},
  'consent-gate':{'status':'staged_offline','scope':'One-shot exact consent receipt, monotonic revocation and direction gate.','evidence':'offline consent-contract fixtures passed in council review','ceiling':'Not a live event-delivery proof or automatic authority.'},
  'interaction-lease':{'status':'staged_offline','scope':'Bounded soft renewal from verified addressed-turn witness within immutable hard consent expiry.','evidence':'offline lease fixtures passed; separate staged public lease source','ceiling':'No hidden native transcript API; current idle deadline is not observable from an arm file.'},
  'public-silent':{'status':'reported_demonstrated','scope':'Owner speech routed into native call; replies stay private, no public voice egress.','evidence':'prior public silent mode observed by controller','ceiling':'Does not establish current transport or consent validity.'},
  'stream-inspection':{'status':'proposed','scope':'Owner+streamer authorize visible-window visual-only inspection, on demand.','evidence':'official Discord Watch Stream/Pop Out UI and Dot screen-permission guidance','ceiling':'No screen capture, audio, continuous viewing, or stream API available here.'},
  'room-sense':{'status':'staged_offline','scope':'Advisory social floor, recipient and audience judgment on structured supplied facts.','evidence':'23 fictional Node policy fixtures reported passed; fixed local adapter integration','ceiling':'No facts authenticated by tool, no speech or delivery authority.'},
- 'local-mcp-v2':{'status':'implemented_fixture_testable','scope':'Local stdio tools for planning, evidence/metadata, no mutation.','evidence':'package tests and local manifest','ceiling':'Not registered in native Dot, not published, no external access.'},
+ 'collaboration-policy':{'status':'packaged_offline_policy','scope':'Independent signed adapter-attested invitations, grants, membership, scoped floor advice and metadata-only handoff','evidence':'separate adversarial fixture tests and portable source','ceiling':'No live event mapper, native identity proof, consent proof, persistence or automatic delivery.'},
+ 'local-mcp-v2':{'status':'implemented_fixture_testable','scope':'Local stdio tools for planning, evidence/metadata, no mutation.','evidence':'package tests and local manifest','ceiling':'Not registered in native assistant, no external access.'},
 }
 FILE_NAMES=('server.py','base_control.py','test_server.py','README.md','codex-readonly.example.toml','room_sense.cjs','room_sense_adapter.cjs','room_sense.test.cjs','test_stdio.py')
 FIXTURES={'last_session_receipt':'sanitized-last-session.json','route_diagnostics':'sanitized-route-observation.json','general_coordination_receipt':'sanitized-general-coordination.json'}
@@ -44,18 +45,20 @@ def plan_session(a):
     spec=mode_spec(a['mode']);guests=a['guest_ids'];ttl=a['requested_ttl_seconds']
     require(valid_id(a['room_id']) and valid_id(a['owner_id']),'Exact snowflake room and owner IDs required')
     require(isinstance(guests,list) and len(guests)==spec['guests'] and all(valid_id(x) for x in guests) and len(set(guests))==len(guests) and a['owner_id'] not in guests,'Mode requires exact distinct guest count')
+    require(a['room_id'] not in [a['owner_id'],*guests],'Room and participant IDs must be distinct roles')
     require(type(ttl) is int and 1<=ttl<=spec['max_seconds'],'Requested TTL exceeds mode bound')
     roles=[{'role':'owner','required_scopes':spec['owner'],'consent':'explicit owner mic/listener scope, same native call and routing'}]+[{'role':f'guest-{i+1}','required_scopes':spec['guest'],'consent':'independent exact direction-specific receipt' if spec['guest'] else 'no mic or public audio egress; exact roster and awareness of silent owner-only route'} for i in range(len(guests))]
     steps=['verify current native call and dedicated audio endpoint binding','verify exact room identity, mode, roster and channel permissions','issue a fresh session-specific one-shot consent challenge outside this planning tool','verify each required receipt before admission','invalidate prior session and flush queues before audience change','stop on consent revoke, roster change, loss of route or native call end']
     if spec['audience']=='public':steps.insert(1,'owner explicitly accepts public audience/join risk and sharing scope; no private-to-public carryover')
     if a['mode']=='public-general-lease-v1':steps.append('soft idle lease renewal must use verified addressed interaction only and never extend 900-second hard consent expiry')
-    return ceiling({'status':'plan_only','mode':a['mode'],'participant_count':len(guests)+1,'audience':spec['audience'],'requested_ttl_seconds':ttl,'max_qualified_mode_ttl_seconds':spec['max_seconds'],'binding_digest':digest(a),'role_requirements':roles,'preconditions':steps,'arm_created':False},'Plan binds supplied IDs by digest; it does not verify identities, collect consent, authorize, join, arm, or change an existing call.')
+    return ceiling({'status':'plan_only','mode':a['mode'],'participant_count':len(guests)+1,'audience':spec['audience'],'requested_ttl_seconds':ttl,'max_planned_mode_ttl_seconds':spec['max_seconds'],'max_qualified_mode_ttl_seconds':spec['max_seconds'],'ttl_field_note':'Legacy field describes policy planning bound, not live qualification','transport_packaged':bool(spec['files']),'live_ready':False,'binding_digest':digest(a),'role_requirements':roles,'preconditions':steps,'arm_created':False},'Plan binds supplied IDs by digest; it does not verify identities, collect consent, authorize, join, arm, or change an existing call.')
 
 def coarse_receipt(name,obj):
     # Date precision supplied by controller; no invented clock time or age.
     common={'schema_version','source','observed_date_local','timezone','time_precision','mode'}
     require(type(obj.get('schema_version')) is int and obj['schema_version']==2 and obj.get('source')=='operator-supplied-sanitized','Unapproved coarse receipt source')
-    require(isinstance(obj.get('observed_date_local'),str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}',obj['observed_date_local']) is not None and obj.get('timezone')=='America/New_York' and obj.get('time_precision')=='evening','Coarse observation date/scope required')
+    tz=obj.get('timezone');precision=obj.get('time_precision')
+    require(isinstance(obj.get('observed_date_local'),str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}',obj['observed_date_local']) is not None and isinstance(tz,str) and len(tz)<=96 and (tz=='UTC' or re.fullmatch(r'[A-Za-z_]+(?:/[A-Za-z0-9_+.-]+){1,3}',tz) is not None) and precision in ('date-only','morning','afternoon','evening','night'),'Coarse observation date, supplied timezone label and precision required')
     import datetime
     datetime.date.fromisoformat(obj['observed_date_local'])
     if name=='last_session_receipt':
@@ -68,7 +71,10 @@ def coarse_receipt(name,obj):
         first=obj['first_run'];second=obj['second_run'];exact(first,['source_frames_delivered','reported_drops','reported_stale']);exact(second,['outgoing_drops'])
         require(isinstance(first['source_frames_delivered'],list) and len(first['source_frames_delivered'])==3 and all(count(x,10_000_000) for x in first['source_frames_delivered']) and all(count(first[k],10_000_000) for k in ('reported_drops','reported_stale')) and count(second['outgoing_drops'],10_000_000),'Invalid bounded historical counters')
     else:raise Denied('Coarse schema not approved for this receipt')
-    return ceiling({'status':'supplied_historical_transport_observation','source':SCOPE,'age_seconds':None,'time_precision':'evening, exact clock time not supplied','receipt':{k:v for k,v in obj.items() if k not in ('source','schema_version')}},'Controller-supplied historical transport counts with coarse date only. Not current connectivity, native human speaker attribution, audio content, or independently reverified here.')
+    contradictory=name=='last_session_receipt' and (obj['outbound_audio'] or obj['guest_subscriptions']!=0)
+    out={'status':'scope_violation' if contradictory else 'supplied_historical_transport_observation','source':SCOPE,'age_seconds':None,'time_precision':precision+', exact clock time not supplied','timezone_verified':False,'receipt':{k:v for k,v in obj.items() if k not in ('source','schema_version')}}
+    if contradictory:out['integrity_warning']='Supplied silent-owner receipt reports outbound audio or guest subscriptions; preserve as unresolved scope contradiction, not a successful run.'
+    return ceiling(out,'Controller-supplied historical transport counts with coarse date only. Not current connectivity, native human speaker attribution, audio content, or independently reverified here.')
 
 def read_receipt(package,name,now):
     path=package/FIXTURES[name]
@@ -89,7 +95,11 @@ def read_receipt(package,name,now):
         require(obj['schema_version']==1 and type(obj['schema_version']) is int and obj['source']=='operator-supplied-sanitized','Unapproved receipt origin')
         at=obj['observed_at_unix'];require(type(at) in (int,float) and math.isfinite(at) and 0<at<=now,'Invalid observation time')
         age=round(now-at,2)
-        return ceiling({'status':'supplied_not_independently_verified','source':SCOPE,'age_seconds':age,'receipt':{k:v for k,v in obj.items() if k not in ('source','schema_version')}},'Historical supplied aggregate only; no transcript/audio, raw account roster, live connection or independent verification.')
+        out={'status':'supplied_not_independently_verified','source':SCOPE,'age_seconds':age,'receipt':{k:v for k,v in obj.items() if k not in ('source','schema_version')}}
+        silent='mode' in obj and 'hear-dot' not in mode_spec(obj['mode'])['owner']
+        if silent and ((name=='last_session_receipt' and obj['outbound_frames']!=0) or (name=='route_diagnostics' and obj['outbound_stale_frames']!=0)):
+            out.update(status='scope_violation',integrity_warning='Supplied silent-mode receipt reports outbound activity; preserve the count as an unresolved scope contradiction, not a successful run.')
+        return ceiling(out,'Historical supplied aggregate only; no transcript/audio, raw account roster, live connection or independent verification.')
     except (Denied,TypeError,KeyError,ValueError):return ceiling({'status':'invalid','source':SCOPE},'Receipt failed exact schema, bounds or provenance check; nothing returned.')
 
 def redacted_status(store,allow_stop):
@@ -97,19 +107,26 @@ def redacted_status(store,allow_stop):
     if not allow_stop:status['voice_permit'].pop('stop_ticket',None)
     return status
 
-def mode_readiness(mode,store):
-    spec=mode_spec(mode);presence={n:(store.root/n).is_file() for n in spec['files']};status=redacted_status(store,False)
-    return ceiling({'mode':mode,'evidence_status':spec['evidence'],'required_file_presence':presence,'artifact_presence_ready':False,'current_local_metadata':status,'max_ttl_seconds':spec['max_seconds'],'admission':'not checked; requires new/current consent, route and native call qualification'},'File presence and redacted permit/presence metadata only. Does not establish effective room permission, device exclusivity, live Discord, current consent, or a working call.')
+def mode_readiness(mode,store,package):
+    spec=mode_spec(mode);src=Path(package).parent/'transport-windows'
+    def present(relative):
+        try:
+            path=src/relative
+            parts=[src,*(src.joinpath(*Path(relative).parts[:i]) for i in range(1,len(Path(relative).parts)+1))]
+            return not any(x.is_symlink() or getattr(x.lstat(),'st_file_attributes',0)&0x400 for x in parts) and path.is_file()
+        except OSError:return False
+    presence={n:present(n) for n in spec['files']};packaged=bool(presence) and all(presence.values());status=redacted_status(store,False)
+    return ceiling({'mode':mode,'evidence_status':spec['evidence'],'required_file_presence':presence,'packaged_source_present':packaged,'artifact_presence_ready':False,'live_ready':False,'current_local_metadata':status,'max_ttl_seconds':spec['max_seconds'],'admission':'not checked; requires new/current consent, route and native call qualification'},'Packaged source-file presence and redacted metadata only; artifact_presence_ready and live_ready remain false. Does not establish binary build, effective room permission, device exclusivity, live Discord, current consent, or a working call.')
 
 def route_diagnostics(mode,store,package,now):
-    spec=mode_spec(mode);oneway='hear-dot' not in spec['owner'];expected={'dot_in':'explicit selected Voicemeeter B2','bot_out':'explicit selected Voicemeeter AUX','dot_out':'not used' if oneway else 'explicit selected Voicemeeter VAIO','bot_in':'not used' if oneway else 'explicit selected Voicemeeter B1'}
+    spec=mode_spec(mode);oneway='hear-dot' not in spec['owner'];expected={'dot_in':'operator-selected dedicated assistant microphone capture endpoint','bot_out':'operator-selected paired bridge render endpoint','dot_out':'not used' if oneway else 'operator-selected dedicated assistant speaker render endpoint','bot_in':'not used' if oneway else 'operator-selected paired bridge capture endpoint'}
     raw=read_receipt(package,'route_diagnostics',now)
-    if raw.get('receipt',{}).get('mode')!=mode and raw.get('status') in ('supplied_not_independently_verified','supplied_historical_transport_observation'):raw=ceiling({'status':'different_mode','source':SCOPE},'Stored observation does not apply to requested mode.')
+    if raw.get('receipt',{}).get('mode')!=mode and raw.get('status') in ('supplied_not_independently_verified','supplied_historical_transport_observation','scope_violation'):raw=ceiling({'status':'different_mode','source':SCOPE},'Stored observation does not apply to requested mode.')
     return ceiling({'mode':mode,'expected_route':expected,'observed_metadata':raw,'latency_diagnosis':['separate native model response time from PCM queue age','measure timestamped ingress/dequeue and timer misses','fail closed on stale or changed route; never lower consent checks to save latency']},'Expected route labels and supplied aggregate only; does not enumerate, open, or inspect actual audio devices or capture sound.')
 
 def plan_stream(a):
     exact(a,['room_id','streamer_id','owner_confirmed','streamer_confirmed','requested_seconds'])
-    require(valid_id(a['room_id']) and valid_id(a['streamer_id']),'Exact room and streamer IDs required');require(type(a['owner_confirmed']) is bool and type(a['streamer_confirmed']) is bool,'Consent flags must be booleans');require(type(a['requested_seconds']) is int and 1<=a['requested_seconds']<=30,'Visual request must be 1–30 seconds')
+    require(valid_id(a['room_id']) and valid_id(a['streamer_id']) and a['room_id']!=a['streamer_id'],'Distinct exact room and streamer IDs required');require(type(a['owner_confirmed']) is bool and type(a['streamer_confirmed']) is bool,'Consent flags must be booleans');require(type(a['requested_seconds']) is int and 1<=a['requested_seconds']<=30,'Visual request must be 1–30 seconds')
     return ceiling({'status':'plan_only' if a['owner_confirmed'] and a['streamer_confirmed'] else 'blocked_pending_explicit_consent','binding_digest':digest(a),'max_request_seconds':a['requested_seconds'],'steps':['owner and exact streamer grant visual-only scope for this request','owner manually opens exact authorized Discord Watch Stream and Pop Out/focus window','mute stream audio; select only the visible authorized window with Dot screen permission','inspect on-demand visual sample only via approved UI, no recording or local saved frames','stop on window or streamer/room change, revocation, or expiry'],'capture_performed':False},'Plans a permitted visual inspection only. Confirmation flags are supplied, not verified consent. No screen capture, stream access, audio, or continuous video observation.')
 
 def release_health(store,package,allow_stop):
@@ -172,7 +189,7 @@ class Server(b.Server):
         try:
             require(isinstance(a,dict),'Invalid arguments')
             if name=='plan_session_change':value=plan_session(a)
-            elif name=='mode_readiness':exact(a,['mode']);value=mode_readiness(a['mode'],self.store)
+            elif name=='mode_readiness':exact(a,['mode']);value=mode_readiness(a['mode'],self.store,self.package)
             elif name=='inspect_capability':
                 exact(a,['capability_id']);require(isinstance(a['capability_id'],str) and a['capability_id'] in CAPS,'Unknown capability');value={'capability_id':a['capability_id'],**CAPS[a['capability_id']],'claim_ceiling':CAPS[a['capability_id']]['ceiling']}
                 if a['capability_id']=='voice-transport':value['historical_transport_receipt']=read_receipt(self.store.root,'route_diagnostics',self.store.clock())
@@ -183,7 +200,7 @@ class Server(b.Server):
             elif name=='room_sense':value=room_sense(a)
             elif name=='general_coordination_receipt':exact(a,[]);value=read_receipt(self.store.root,name,self.store.clock())
             elif name=='bridge_status':exact(a,[]);value=ceiling(redacted_status(self.store,self.allow_stop),'Local metadata only; no live call verified.')
-            elif name=='capability_catalog':exact(a,[]);value=ceiling({'capabilities':CAPS,'modes':{k:{'evidence_status':v['evidence'],'max_ttl_seconds':v['max_seconds'],'audience':v['audience']} for k,v in MODE_SPEC.items()}},'Reported and staged status distinguished; no current live verification.')
+            elif name=='capability_catalog':exact(a,[]);value=ceiling({'capabilities':CAPS,'modes':{k:{'evidence_status':v['evidence'],'max_ttl_seconds':v['max_seconds'],'audience':v['audience'],'transport_packaged':bool(v['files']),'live_ready':False} for k,v in MODE_SPEC.items()}},'Reported and staged status distinguished; no current live verification.')
             elif name=='release_health':exact(a,[]);value=release_health(self.store,self.package,self.allow_stop)
             return b.response(i,b.result(value))
         except (Denied,b.Denied) as e:return b.response(i,b.result({'error':str(e)},True))

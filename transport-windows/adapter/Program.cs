@@ -8,13 +8,19 @@ using NAudio.Wave;
 
 const int FrameBytes = 3840;
 static void Status(object o) => Console.Error.WriteLine(JsonSerializer.Serialize(o));
-if (args.SequenceEqual(new[]{"--self-test"})) { Tests.Run(); return 0; }
-if (args.Length==3 && args[0]=="--preflight") {
-    using var en = new MMDeviceEnumerator();
-    using var c = Find(en, DataFlow.Capture,args[1]);
-    using var r = Find(en, DataFlow.Render,args[2]);
-    Console.WriteLine(JsonSerializer.Serialize(new { status="enumerated-only",capture=c.FriendlyName,render=r.FriendlyName,openedStreams=false }));
-    return 0;
+if (args.SequenceEqual(new[]{"--self-test"})) { Tests.Run(); EndpointPolicy.SelfTest(); return 0; }
+if((args.SequenceEqual(new[]{"--inventory"})||args.SequenceEqual(new[]{"--inventory-local"}))||args.Length==2&&args[0]=="--preflight-config"){
+    try{
+        using var en=new MMDeviceEnumerator();
+        var facts=EndpointPolicy.Inventory(en,true);
+        if(args[0]=="--inventory-local"){Console.WriteLine(JsonSerializer.Serialize(new{schema="roomline.endpoints.v1",openedStreams=false,devices=facts}));return 0;}
+        if(args[0]=="--inventory"){Console.WriteLine(JsonSerializer.Serialize(new{schema="roomline.endpoints.summary.v1",openedStreams=false,actualRoutesVerified=false,total=facts.Length,capture=facts.Count(f=>f.flow=="Capture"),render=facts.Count(f=>f.flow=="Render"),defaultRoleEndpoints=facts.Count(f=>f.defaultRoles.Length>0),mixReadable=facts.Count(f=>f.mixReadable)}));return 0;}
+        using var configStream=new FileStream(args[1],FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);if(configStream.Length>8192)throw new InvalidOperationException("Config size");
+        byte[] bytes=new byte[8193];int total=0,got;while(total<bytes.Length&&(got=configStream.Read(bytes,total,bytes.Length-total))>0)total+=got;if(total>8192)throw new InvalidOperationException("Config size");
+        using var doc=JsonDocument.Parse(bytes.AsMemory(0,total));
+        var issues=EndpointPolicy.Assess(EndpointPolicy.Parse(doc.RootElement),facts);
+        Console.WriteLine(JsonSerializer.Serialize(new{schema="roomline.preflight.v1",scope="endpoint-metadata-only",configSha256=Convert.ToHexString(SHA256.HashData(bytes.AsSpan(0,total))).ToLowerInvariant(),observedAtUnixMs=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),passed=issues.Length==0,openedStreams=false,actualRoutesVerified=false,issues}));return issues.Length==0?0:3;
+    }catch(Exception e){Console.WriteLine(JsonSerializer.Serialize(new{schema="roomline.preflight.v1",passed=false,openedStreams=false,actualRoutesVerified=false,issues=new[]{new{route="all",code="metadata-unavailable",kind=e.GetType().Name}}}));return 3;}
 }
 if(args.Length!=5 || args[0]!="--run" || args[1]!="--arm") { Status(new { @event="pcm-error",kind="Usage" });return 2; }
 ArmGuard? guard=null;
@@ -25,8 +31,9 @@ try {
     d=new Duplex(guard);
     Console.CancelKeyPress += (_,e)=>{e.Cancel=true;d.Halt("operator interrupted");};
     using var en=new MMDeviceEnumerator();
-    using var captureDevice=Find(en,DataFlow.Capture,guard.CaptureName);
-    using var renderDevice=Find(en,DataFlow.Render,guard.RenderName);
+    if(!EndpointPolicy.LiveValid(en,guard.Bindings,true))throw new InvalidOperationException("Endpoint preflight failed");
+    using var captureDevice=EndpointPolicy.OpenIdentity(en,guard.Bindings.Single(x=>x.route=="botIn"));
+    using var renderDevice=EndpointPolicy.OpenIdentity(en,guard.Bindings.Single(x=>x.route=="botOut"));
     guard.Check();
     stage="capture-mix";Status(new { @event="pcm-stage",stage });
     WaveFormat cfmt;using(var ac=captureDevice.AudioClient)cfmt=ac.MixFormat;
@@ -62,9 +69,11 @@ try {
         guard.Check();if(d.Stop.IsCancellationRequested)return 2;
         d.ResetHeartbeat();
         Status(new { @event="pcm-running",frame_bytes=FrameBytes,rate=48000,channels=2 });
+        long routePoll=Stopwatch.GetTimestamp();
         while(!d.Stop.Token.WaitHandle.WaitOne(25)) {
             if(!guard.Valid())d.Halt("arm revoked/expired");
             else if(d.HeartbeatLost())d.Halt("IPC heartbeat lost");
+            else if(Stopwatch.GetElapsedTime(routePoll).TotalMilliseconds>=250){routePoll=Stopwatch.GetTimestamp();if(!EndpointPolicy.LiveValid(en,guard.Bindings))d.Halt("endpoint metadata changed");}
             else if(cap.CaptureState!=CaptureState.Capturing || player.PlaybackState!=PlaybackState.Playing)d.Halt("audio endpoint stopped");
         }
     } finally {
@@ -80,45 +89,37 @@ try {
     d?.Halt("runtime failure");
     Status(new { @event="pcm-error",kind=e.GetType().Name,stage,hresult=$"0x{e.HResult:X8}" });return 2;
 }
-static MMDevice Find(MMDeviceEnumerator e,DataFlow flow,string name) {
-    var ds=e.EnumerateAudioEndPoints(flow,DeviceState.Active).ToArray();
-    var found=ds.Where(x=>x.FriendlyName==name && x.DataFlow==flow && x.State==DeviceState.Active).ToArray();
-    foreach(var x in ds)if(!found.Contains(x))x.Dispose();
-    if(found.Length!=1){foreach(var x in found)x.Dispose();throw new InvalidOperationException("Exact endpoint not unique");}
-    return found[0];
-}
 sealed class ArmGuard {
     readonly string path;readonly byte[] initial;readonly double expiry;readonly long deadline;bool expired;
-    public string CaptureName{get;} public string RenderName{get;}
+    public RouteBinding[] Bindings{get;}
     public ArmGuard(string p,string nonce,string hash) {
         path=p;
         if(!Regex.IsMatch(nonce,@"\A[A-Za-z0-9_-]{16,128}\z"))throw new InvalidOperationException("Invalid arm token");
         initial=Read(p);if(!Regex.IsMatch(hash,@"\A[0-9a-f]{64}\z")||!CryptographicOperations.FixedTimeEquals(Convert.FromHexString(hash),SHA256.HashData(initial)))throw new InvalidOperationException("Arm hash mismatch");
         double now=Now();expiry=Validate(initial,nonce,now);deadline=Stopwatch.GetTimestamp()+(long)((expiry-now)*Stopwatch.Frequency);
-        using var doc=JsonDocument.Parse(initial);var routes=doc.RootElement.GetProperty("routes");
-        CaptureName=routes.GetProperty("botIn").GetString()!;RenderName=routes.GetProperty("botOut").GetString()!;
+        using var doc=JsonDocument.Parse(initial);Bindings=EndpointPolicy.Parse(doc.RootElement);
     }
     static double Now()=>DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()/1000.0;
     static byte[] Read(string p) {
         if((File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)throw new IOException("Arm reparse point rejected");
         using var fs=new FileStream(p,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
-        if(fs.Length>4096)throw new IOException("Arm too large");
-        byte[] buf=new byte[4097];int n=0,k;
+        if(fs.Length>8192)throw new IOException("Arm too large");
+        byte[] buf=new byte[8193];int n=0,k;
         while(n<buf.Length && (k=fs.Read(buf,n,buf.Length-n))>0)n+=k;
-        if(n>4096)throw new IOException("Arm too large");
+        if(n>8192)throw new IOException("Arm too large");
         return buf.AsSpan(0,n).ToArray();
     }
     public static double Validate(byte[] bytes,string nonce,double now) {
         using var doc=JsonDocument.Parse(bytes);var root=doc.RootElement;
         double exp=root.GetProperty("expires_at_unix").GetDouble(),issued=root.GetProperty("issued_at_unix").GetDouble();
-        var r=root.GetProperty("routes");var names=new[]{"dotIn","dotOut","botIn","botOut"}.Select(k=>r.GetProperty(k).GetString()??"").ToArray();
-        if(root.GetProperty("mode").GetString()!="private-owner-v1"||!r.GetProperty("verified").GetBoolean()||names.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=4||names.Any(n=>n.Length==0||n.Length>180||n.Trim()!=n||Regex.IsMatch(n,@"default|desktop|system mixer|loopback|[\x00-\x1f]",RegexOptions.IgnoreCase))||!double.IsFinite(issued)||issued>now||exp-issued>115.0||exp<=issued)throw new InvalidOperationException("Arm route/expiry invalid");
+        _ = EndpointPolicy.Parse(root);var r=root.GetProperty("routes");var names=new[]{"dotIn","dotOut","botIn","botOut"}.Select(k=>r.GetProperty(k).GetString()??"").ToArray();
+        if(root.GetProperty("mode").GetString()!="private-owner-v2"||!r.GetProperty("verified").GetBoolean()||names.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=4||names.Any(n=>n.Length==0||n.Length>180||n.Trim()!=n||Regex.IsMatch(n,@"default|desktop|system mixer|loopback|[\x00-\x1f]",RegexOptions.IgnoreCase))||!double.IsFinite(issued)||issued>now||exp-issued>115.0||exp<=issued)throw new InvalidOperationException("Arm route/expiry invalid");
         if(root.GetProperty("nonce").GetString()!=nonce||root.GetProperty("source").GetString()!="owner-local-control"||!root.GetProperty("consent").GetBoolean()||!root.GetProperty("callReady").GetBoolean()||!double.IsFinite(exp)||exp<=now||exp>now+115.0)
             throw new InvalidOperationException("Arm invalid");
         return exp;
     }
     public bool TimeValid {get{if(Now()>=expiry||Stopwatch.GetTimestamp()>=deadline)Volatile.Write(ref expired,true);return !Volatile.Read(ref expired);}}
-    public bool Valid(){try{return TimeValid && Read(path).AsSpan().SequenceEqual(initial);}catch{return false;}}
+    public bool Valid(){try{if(TimeValid&&Read(path).AsSpan().SequenceEqual(initial))return true;}catch{}Volatile.Write(ref expired,true);return false;}
     public void Check(){if(!Valid())throw new InvalidOperationException("Arm revoked");}
 }
 enum NativeSample { Float32,Pcm32 }
@@ -203,9 +204,12 @@ static class Tests {
         byte[] dst=new byte[7680];Assert(r.Read(dst,0,dst.Length)==dst.Length&&Format.ToShort(dst,NativeSample.Float32)==1234,"render framing");var emptyQ=new FrameQueue();var rr=new NativeRenderProvider(WaveFormat.CreateIeeeFloatWaveFormat(48000,2),NativeSample.Float32,emptyQ,stop,()=>true);byte[] tiny=new byte[8];rr.Read(tiny,0,8);emptyQ.Put(pcm!);byte[] tail=new byte[7672];rr.Read(tail,0,tail.Length);Assert(tail.All(x=>x==0),"silence occupies entire frame");rr.Read(tiny,0,8);Assert(Format.ToShort(tiny,NativeSample.Float32)==1234,"next frame starts aligned");stop.Cancel();Assert(r.Read(dst,0,dst.Length)==0,"revoked render");
         using var s=new MemoryStream(new byte[3840]);Assert(Duplex.ReadFrame(s)?.Length==3840&&Duplex.ReadFrame(s)==null,"read EOF");
         bool bad=false;try{Duplex.ReadFrame(new MemoryStream(new byte[3]));}catch(EndOfStreamException){bad=true;}Assert(bad,"truncated EOF");
-        var arm=JsonSerializer.SerializeToUtf8Bytes(new{nonce="n",mode="private-owner-v1",source="owner-local-control",consent=true,callReady=true,issued_at_unix=90.0,expires_at_unix=110.0,routes=new{verified=true,dotIn="Input A",dotOut="Output B",botIn="Input C",botOut="Output D"}});Assert(ArmGuard.Validate(arm,"n",100)==110.0,"arm");
+        var arm=JsonSerializer.SerializeToUtf8Bytes(new{nonce="n",mode="private-owner-v2",source="owner-local-control",consent=true,callReady=true,issued_at_unix=90.0,expires_at_unix=110.0,routes=new{verified=true,dotIn="Input A",dotOut="Output B",botIn="Input C",botOut="Output D"},endpointIds=new{dotIn="{0.0.1.00000000}.{00000000-0000-0000-0000-000000000001}",dotOut="{0.0.0.00000000}.{00000000-0000-0000-0000-000000000002}",botIn="{0.0.1.00000000}.{00000000-0000-0000-0000-000000000003}",botOut="{0.0.0.00000000}.{00000000-0000-0000-0000-000000000004}"}});Assert(ArmGuard.Validate(arm,"n",100)==110.0,"arm");
         bad=false;try{ArmGuard.Validate(arm,"n",111);}catch{bad=true;}Assert(bad,"expired arm");
-        Console.WriteLine("8 offline assertions/groups passed; no endpoints opened");
+        // A revoked local arm cannot revive when its bytes reappear. No device opens.
+        string tmp=Path.Combine(Path.GetTempPath(),"roomline-synthetic-"+Guid.NewGuid().ToString("N")+".json");
+        try{var now=DateTimeOffset.UtcNow.ToUnixTimeSeconds();var obj=JsonSerializer.Deserialize<Dictionary<string,object>>(arm)!;obj["nonce"]=new string('a',32);obj["issued_at_unix"]=now;obj["expires_at_unix"]=now+90;var exact=JsonSerializer.SerializeToUtf8Bytes(obj);File.WriteAllBytes(tmp,exact);var g=new ArmGuard(tmp,new string('a',32),Convert.ToHexString(SHA256.HashData(exact)).ToLowerInvariant());Assert(g.Valid(),"fresh synthetic arm");File.Delete(tmp);Assert(!g.Valid(),"revoked");File.WriteAllBytes(tmp,exact);Assert(!g.Valid(),"revoke latched");}finally{if(File.Exists(tmp))File.Delete(tmp);}
+        Console.WriteLine("9 offline assertions/groups passed; no endpoints opened");
     }
 }
 

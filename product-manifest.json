@@ -1,0 +1,59 @@
+{
+  "schema": "roomline.product.v1",
+  "productVersion": "0.2.0-alpha.1",
+  "baseVersion": "0.1.0-alpha.1",
+  "baseCommit": "5b0dbfd2b87955cdfc31a3fa90ba930af14f408c",
+  "affiliation": "independent",
+  "modules": [
+    {
+      "id": "policy-core",
+      "maturity": "offline-verified",
+      "dependencies": [],
+      "scope": "Consent, exact room and roster, monotonic expiry, source floors, audience, and turn evidence",
+      "entry": "src/index.cjs",
+      "verify": "policy-core",
+      "ceiling": "Host assertions are not consent or live identity proof; no native-call API."
+    },
+    {
+      "id": "mcp-readonly",
+      "maturity": "offline-stdio-verified",
+      "dependencies": [],
+      "scope": "Portable, read-only supplied-state MCP and advisory Room Sense",
+      "entry": "mcp/server.py",
+      "verify": "mcp",
+      "ceiling": "No arm, stop, renewal, live observation, or native registration; supplied state is not independent evidence."
+    },
+    {
+      "id": "transport-windows-private",
+      "maturity": "offline-source-only",
+      "dependencies": [],
+      "scope": "Optional exact private owner-only Windows bot/audio source, stable endpoint identity, redacted metadata preflight, locked cached setup/build and revocation controls",
+      "entry": "transport-windows/launch.ps1",
+      "verify": "windows-transport",
+      "ceiling": "Exact distributable has no live qualification; no group, public, silent, or lease modes."
+    },
+    {
+      "id": "collaboration-policy",
+      "maturity": "offline-verified",
+      "dependencies": [],
+      "scope": "Independent multi-Dot invitation, signed adapter-attested events, scoped grants and metadata-only handoff policy",
+      "entry": "collaboration/roomline_collaboration.cjs",
+      "verify": "collaboration",
+      "ceiling": "No live event mapper, persistence, native identity or consent proof; no automatic delivery or effectful MCP integration."
+    },
+    {
+      "id": "developer-workflow",
+      "maturity": "offline-verified",
+      "dependencies": [
+        "policy-core",
+        "mcp-readonly",
+        "transport-windows-private",
+        "collaboration-policy"
+      ],
+      "scope": "Offline integrity verification, environment doctor, synthetic quickstart and test orchestration",
+      "entry": "tools/roomline.cjs",
+      "verify": "developer-workflow",
+      "ceiling": "A successful validation or doctor is not evidence of media, consent, or native routing."
+    }
+  ]
+}

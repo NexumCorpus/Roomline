@@ -1,9 +1,9 @@
 {
   "name": "Roomline",
-  "version": "0.1.0-alpha.1",
-  "status": "public experimental source alpha; portable read-only MCP and optional private Windows transport included",
-  "distribution": "staged-not-published",
-  "packageScope": "portable policy core, read-only supplied-state MCP v2, optional source-only Windows private-owner duplex transport; experimental not production-ready",
+  "version": "0.2.0-alpha.1",
+  "status": "experimental source alpha; product workflow, reconciled read-only MCP, private Windows metadata preflight, pure collaboration policy",
+  "distribution": "experimental-source-alpha; remote publication status documented by GitHub release",
+  "packageScope": "portable consent/turn policy, read-only supplied-state MCP, independent collaboration policy, optional private-owner Windows duplex source, developer workflow; experimental not live-qualified",
   "runtime": {
     "node": ">=22.12.0",
     "packageRuntimeDependencies": [],
@@ -25,16 +25,25 @@
         "python -B mcp/test_stdio.py",
         "cd transport-windows; npm test",
         "dotnet build adapter/Roomline.Pcm.csproj -c Release",
-        "adapter executable --self-test"
+        "adapter executable --self-test",
+        "node tools/roomline.cjs test --windows-adapter"
       ],
       "policyCorePassingSuites": 5,
       "roomSenseFictionalFixtures": 23,
-      "pythonMcpAdaptedCases": 14,
+      "pythonMcpAdaptedCases": 17,
       "pythonIndependentStdioCases": 3,
       "mediaOrNetworkUsed": false,
-      "transportNodeCases": 8,
-      "transportDotNetGroups": 8,
-      "transportCleanBuild": "cache-only npm ci (lifecycle scripts disabled), pinned imports, local-cache .NET restore/build zero warnings/errors, PowerShell parser"
+      "transportNodeCases": 11,
+      "transportDotNetGroups": 17,
+      "transportCleanBuild": "passed complete isolated cache-only build.ps1: pinned npm with no lifecycle scripts, locked local-only NuGet restore/build, Node/adapter fixture checks and pinned imports",
+      "developerWorkflowCases": 5,
+      "quickstartAssertions": 9,
+      "collaborationCases": 26,
+      "quickstartMcpAssertions": 6,
+      "developerWorkflowStagesPassed": 8,
+      "independentAcceptanceProbesPassing": 14,
+      "independentAcceptanceBaselinePassing": 9,
+      "independentAcceptanceStatus": "initial v0.2 integration independently passed; final frozen tree recheck required"
     },
     "localPrototype": {
       "ownerDuplexMedia": "observed separately",
@@ -43,12 +52,13 @@
       "packageLiveIntegration": "not exercised"
     },
     "integration": {
-      "discordTransport": "private-owner source candidate included; no packaged live qualification, no group/public/silent/lease transport modes",
-      "windowsAudioAdapter": "source included; clean local build/self-tests pass; no live audio endpoints opened",
+      "discordTransport": "private-owner source candidate only; stable endpoint identity/metadata preflight and explicit setup/revoke; no packaged live qualification, no group/public/silent/lease transport modes",
+      "windowsAudioAdapter": "source included; metadata-only endpoint policy and fixture checks; no live route/device stream qualified",
       "nativeHandoffMcp": "portable read-only stdio tested; ten default tools plus optional sanitized General aggregate; no native registration",
       "speakerIdentity": "account-scoped transport only; native identity not established",
       "distributionLicense": "MIT; authored Roomline source and documentation only; third-party dependencies retain respective licenses",
-      "remainingLiveProof": "fresh consenting exact owner private room and native call; independently verified exclusive routes; audible both directions and continuity challenge; negative roster/revoke/disconnect/route and stop-tail tests; observed latency"
+      "remainingLiveProof": "fresh consenting exact owner private room and native call; independently verified exclusive routes; audible both directions and continuity challenge; negative roster/revoke/disconnect/route and stop-tail tests; observed latency",
+      "collaborationPolicy": "pure signed adapter-attested policy and metadata-only handoff; no effectful connector, persistence, native identity/consent proof or automatic delivery"
     }
   },
   "sources": {
@@ -57,15 +67,20 @@
     "thirdPartyRuntimeBinariesIncluded": false
   },
   "review": {
-    "leakScan": "passed final staged-source audit: known IDs, all literal account numbers, personal paths/names, email, token shapes, secret assignments, private runtime fragments, nontext/binaries or links",
+    "leakScan": "final source scan passed; excludes identifiers, local paths, credentials, nontext or runtime state; examples use placeholder or computed synthetic IDs",
     "hashManifest": "SHA256SUMS (every other staged file; manifest digest available separately)",
-    "publication": "owner-approved public source alpha staged; remote publication not yet verified"
+    "publication": "verified at staging; remote status documented by GitHub release"
   },
   "inventory": {
     "manifestIncludes": "all relative files except SHA256SUMS itself",
-    "expectedFilesIncludingHashManifest": 43
+    "expectedFilesIncludingHashManifest": 61
   },
   "license": "MIT",
   "copyright": "2026 Nexum Corpus",
-  "officialAffiliation": false
+  "officialAffiliation": false,
+  "base": {
+    "releaseVersion": "0.1.0-alpha.1",
+    "commit": "5b0dbfd2b87955cdfc31a3fa90ba930af14f408c",
+    "verifiedTrackedFiles": 43
+  }
 }

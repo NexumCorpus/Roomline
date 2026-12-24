@@ -38,12 +38,14 @@ For low-latency metadata publish a bounded private snapshot only on turn open/cl
 | Stage | Status here | Required to promote |
 |---|---|---|
 | M0 — Policy core | Offline fixtures pass | Exact consent, roster, role, mode, TTL/epoch, overlap/uncertainty and stale metadata rejection |
-| M1 — Transport/device adapter | Private owner-only Windows source, clean offline dependency/build/self-tests pass | Independent source review, supported OS/device and bot setup, no live action before authorization |
+| M1 — Transport/device adapter | Private owner-only Windows source, stable endpoint identity and redacted metadata receipt; clean locked cache-only build/self-tests pass | Independent source review, supported OS/device and bot setup, no live action before authorization |
 | M2 — Owner-only native call | Local prototype observed; package unqualified | Private consent, audible round trip, native conversation continuity challenge, route/disconnect negatives |
 | M3 — Group native call | Local prototype observed; package unqualified | Exact roster, per-account reception, overlap suppression, newcomer/revocation test, audience isolation |
 | M4 — Silent mode | Offline policy coverage here; no silent adapter included | Owner-only input, no outgoing player/capture, private reply, no other subscriptions |
 | M5 — Native handoff integration | Portable read-only stdio MCP fixture checks passed; native registration and live handoff unqualified | Supported interface, current audience, calibrated utterance clock or unassigned speaker, independent evidence |
-| M6 - Distribution | MIT-licensed public source alpha staged; remote publication not verified | Portable adapter, dependency review, leak scan, manifest, and independently verified remote release; no live qualification implied |
+| M6 - Distribution | MIT-licensed v0.2 development candidate staged; remote publication not verified | Portable adapter, dependency review, leak scan, manifest, and independently verified remote release; no live qualification implied |
+
+| M7 - Collaboration | Pure signed adapter-attested policy and 26 offline fixtures; no live mapper or persistence | Independently trusted event mapping, durable replay/tombstone boundaries, actual consent/native identity and fresh recipient authorization; metadata-only handoff cannot auto-deliver |
 
 No milestone promotes another just because a hash, file, login or test exists. The included private transport still requires independent end-to-end live qualification; broader live modes are outside this alpha.
 

@@ -5,3 +5,4 @@ config.json
 ARM-PCM.json
 .session-lock
 *.log
+config.stage.*.json

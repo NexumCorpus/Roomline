@@ -1,5 +1,5 @@
 {
-  "schema": "roomline.private.v1",
+  "schema": "roomline.private.v2",
   "guild": "REPLACE_WITH_GUILD_ID",
   "room": "REPLACE_WITH_VOICE_CHANNEL_ID",
   "owner": "REPLACE_WITH_OWNER_USER_ID",
@@ -9,5 +9,11 @@
     "dotOut": "REPLACE_WITH_DEDICATED_ASSISTANT_SPEAKER_RENDER_ENDPOINT",
     "botIn": "REPLACE_WITH_DEDICATED_BRIDGE_CAPTURE_ENDPOINT",
     "botOut": "REPLACE_WITH_DEDICATED_BRIDGE_RENDER_ENDPOINT"
+  },
+  "endpointIds": {
+    "dotIn": "SELECT_WITH_SETUP",
+    "dotOut": "SELECT_WITH_SETUP",
+    "botIn": "SELECT_WITH_SETUP",
+    "botOut": "SELECT_WITH_SETUP"
   }
 }

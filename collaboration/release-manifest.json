@@ -1,0 +1,11 @@
+{
+  "status": "offline fixture-qualified MIT candidate, not published",
+  "sha256": {
+    "roomline_collaboration.cjs": "b808e47599c780bfb8a69b6553cd57daae97727a7d1ee1b02ee7a8690fc6e69c",
+    "roomline_collaboration.test.cjs": "720bac96eb3410687e6b6f2bed1e884663dde8846437dfb7d3c771605c95d489",
+    "package.json": "1a6d1123387ea7248cae4f837d7e98a135756b83a926209190fe8195630ca248",
+    "README.md": "2e6058e026a9acf63e4bc6e72e34c81451e2eae69809d7a6ecc868f7b4096793",
+    "LICENSE": "a21bfed9034d94d571b45e40c2931cf32be190bfd9f5fe9371f00acd9d037409",
+    "metadata-export.example.json": "6e49bd8de0309892eaa445d480971f27c1d482ae5e26a6bf2701facac1878245"
+  }
+}

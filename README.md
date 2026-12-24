@@ -1,19 +1,39 @@
 # Roomline
 ### Discord voice bridge for native assistants — experimental source alpha
 
-**Version:** 0.1.0-alpha.1 · public experimental source alpha · independently built and offline-tested
+**Version:** 0.2.0-alpha.1 · experimental source alpha · independently built and offline-tested
 
 Roomline transports the **existing voice of a native assistant call** into an explicitly authorized private Discord conversation. It does not create a different assistant, generate speech, expose a hidden assistant endpoint, or claim an official integration or affiliation with OpenAI, Discord, or any audio-device vendor.
 
-This source release has three independent parts:
+This source candidate has independent, separately scoped parts:
 
 | Component | Included scope |
 |---|---|
 | Policy core | Local consent, exact roster, epochs, speaker floor, source/turn metadata, audience boundaries and bounded timing summaries |
 | Read-only MCP v2 | Supplied-state planning and status, advisory Room Sense; ten default tools and optional sanitized receipt reader. No native registration, live connection check, stop/start/arm/renewal tool |
-| Optional Windows transport | Source-only private owner duplex, manually opened native call, explicit bot and dedicated Windows audio devices. Not public/group/silent or unattended |
+| Optional Windows transport | Source-only private owner duplex, stable endpoint identity, redacted metadata preflight, locked cached build, explicit revoke. Not public/group/silent or unattended |
+| Collaboration policy | Signed adapter-attested invites/grants, scoped session/floor policy, one-shot metadata-only handoff. No live event mapper or persistence |
+| Developer workflow | Source integrity, runtime doctor, synthetic quickstart with optional MCP stdio, fixed test orchestration |
 
 No credentials, actual account IDs, media, call transcripts, installed dependencies, active arms, personal config or binaries are included.
+
+## Offline quickstart
+
+From the extracted source tree (Node.js >=22.12):
+
+    node tools/roomline.cjs validate --strict
+    node tools/roomline.cjs doctor
+    node tools/roomline.cjs capabilities
+    node tools/roomline.cjs quickstart
+    node tools/roomline.cjs test
+
+No credentials, installation, Discord bot, virtual device, native call or network are needed for the policy quickstart. It exercises explicit fixture admission, rejects an unapproved source and stale epoch, revokes on a roster change, and denies private history without separate access. The JSON result lists actual passed checks, not media observations.
+
+Python >=3.10 enables the read-only MCP tests and `quickstart --mcp`, which actually exchanges JSON-RPC with the local fixture server and verifies six additional checks; use `test --node-only` to knowingly omit them. The optional Windows adapter build can be attempted offline with cached npm and locked .NET dependencies via `test --windows-adapter`. It performs the dedicated offline build and synthetic self-tests in a temporary source copy and never opens devices. An unavailable SDK/cache or missing runtime is reported as blocked or failed, not as a pass. `doctor` checks only local runtime versions and source integrity.
+
+Use `--json` for a compact single-response machine interface. Exit 0 means the requested offline operation passed, 1 means failure or blocker, 2 means invalid CLI usage. `validate --strict` is intended for clean distributions; ordinary validate ignores only known build/dependency directories, not arbitrary local state. Neither hashes nor the doctor establish publisher authenticity or live readiness.
+
+See [developer workflow and extension contract](docs/DEVELOPER.md), [product capability manifest](product-manifest.json), and the portable core instructions below.
 
 ## Try the portable core
 
@@ -41,12 +61,12 @@ For the optional Windows transport, follow [its separate README](transport-windo
 
 A separate development prototype demonstrated audible native-call duplex operation and multi-account reception under manually verified routing and participant conditions. The portable source package has **not** been live-tested.
 
-Offline checks passed: 5 policy-core suites; 23 Room Sense fixtures; 17 Python MCP cases including 3 independent real stdio cases; 8 Windows transport Node tests; 8 .NET adapter test groups. A clean cache-only dependency install, pinned dependency imports, .NET build and PowerShell syntax parse also passed. No suite joins Discord, captures or plays device audio, or calls a model.
+Offline checks passed: 5 policy-core suites; 23 Room Sense fixtures; 20 Python MCP cases including 3 independent real stdio cases; 11 Windows transport Node tests; 9 PCM/arm plus 8 endpoint-policy .NET groups; 26 collaboration fixtures; 5 developer-workflow tests; 9 policy and 6 MCP quickstart checks. A clean cache-only dependency install, pinned dependency imports, .NET build and PowerShell syntax parse also passed. No suite joins Discord, captures or plays device audio, or calls a model.
 
 Native utterance-clock calibration, general speaker-name recognition, continuous native-call awareness, audio route exclusivity, perfect shared-context isolation, newcomer exclusion, and end-to-end live latency remain unestablished for this package. An online bot or installed decoder is not proof that media crossed the bridge.
 
 See [integration contract](docs/INTEGRATION.md), [release gates](docs/RELEASE-GATE-MATRIX.md), [MCP roadmap](docs/MCP-ROADMAP.md), [MCP instructions](mcp/README.md) and [release manifest](release-manifest.json).
 
-**Status:** experimental public source alpha with an optional buildable private transport; not production-ready, a certified native connector, or a qualified live deployment. The exact distributable has not been live-tested.
+**Status:** experimental v0.2 source alpha with an optional buildable private transport; not production-ready, a certified native connector, or a qualified live deployment. The exact distributable has not been live-tested.
 
 **License:** [MIT](LICENSE), copyright (c) 2026 Nexum Corpus. Third-party dependencies are not bundled and retain their respective licenses; the MIT license applies to the authored Roomline source and documentation. This is an independent project, not an official integration or affiliation.

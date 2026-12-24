@@ -1,0 +1,19 @@
+{
+  "exampleOnly": true,
+  "claimCeiling": "Synthetic metadata shape with deliberately nonvalid placeholders, not an authorization or real handoff. Tests generate fictional identities in memory; no actual account identifiers.",
+  "handoff": {
+    "schema": "roomline-handoff-metadata/1",
+    "originDot": "REPLACE_WITH_SYNTHETIC_ORIGIN_ID",
+    "targetDot": "REPLACE_WITH_SYNTHETIC_TARGET_ID",
+    "artifactDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "purpose": "review",
+    "status": "needs-review",
+    "evidenceStatus": "reported",
+    "expiresAt": 1010000,
+    "contextIncluded": false,
+    "metadataOnly": true,
+    "autoDeliver": false,
+    "requiresFreshRecipientAuthorization": true,
+    "claimCeiling": "owner-authorized metadata envelope only; no private content, file path or automatic delivery"
+  }
+}

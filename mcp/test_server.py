@@ -39,6 +39,35 @@ class Test(unittest.TestCase):
         past={**meta,'mode':'public-general-duplex-v1','first_run':{'source_frames_delivered':[662,166,213],'reported_drops':78,'reported_stale':2},'second_run':{'outgoing_drops':0}}
         self.put('route_diagnostics',past);y=self.value('inspect_capability',{'capability_id':'voice-transport'})['historical_transport_receipt'];self.assertEqual(y['receipt']['second_run']['outgoing_drops'],0);self.assertIsNone(y['age_seconds']);self.assertEqual(self.value('route_diagnostics',{'mode':'public-general-silent-owner-v1'})['observed_metadata']['status'],'different_mode')
         self.put('last_session_receipt',{**latest,'timestamp':NOW});self.assertEqual(self.value('last_session_receipt')['status'],'invalid')
+    def test_private_source_presence_and_planning_limit(self):
+        active=s.Server(self.store,package=s.BASE);active.initialized=True
+        x=self.value('mode_readiness',{'mode':'private-owner-v1'},active)
+        self.assertTrue(x['packaged_source_present']);self.assertFalse(x['artifact_presence_ready']);self.assertFalse(x['live_ready']);self.assertEqual(x['max_ttl_seconds'],115)
+        self.assertFalse(self.value('mode_readiness',{'mode':'public-general-silent-owner-v1'},active)['packaged_source_present'])
+        a={**self.plan(),'mode':'private-owner-v1','guest_ids':[],'requested_ttl_seconds':115}
+        x=self.value('plan_session_change',a);self.assertTrue(x['transport_packaged']);self.assertFalse(x['live_ready'])
+        for patch in ({'requested_ttl_seconds':116},{'room_id':OWNER}):
+            self.assertTrue(self.call('plan_session_change',{**a,**patch})['result']['isError'])
+        self.assertTrue(self.call('plan_session_change',{**self.plan(),'room_id':GUESTS[0]})['result']['isError'])
+        self.assertNotIn('Voicemeeter',json.dumps(self.value('route_diagnostics',{'mode':'private-owner-v1'})))
+    def test_silent_contradiction_retained_not_success(self):
+        d={**self.common(),'mode':'public-general-silent-owner-v1','duration_seconds':15,'inbound_frames':5,'outbound_frames':2,'dropped_frames':0,'suppressed_frames':0,'timer_misses':0,'stop_reason':'owner_stop','native_reply_observed':True}
+        self.put('last_session_receipt',d);x=self.value('last_session_receipt')
+        self.assertEqual(x['status'],'scope_violation');self.assertEqual(x['receipt']['outbound_frames'],2);self.assertIn('integrity_warning',x)
+        coarse={'schema_version':2,'source':'operator-supplied-sanitized','observed_date_local':'2026-01-20','timezone':'Asia/Tokyo','time_precision':'morning','mode':'public-general-silent-owner-v1','owner_frames':5,'guest_subscriptions':1,'outbound_audio':False,'input_drops':0,'input_stale':0}
+        self.put('last_session_receipt',coarse);x=self.value('last_session_receipt');self.assertEqual(x['status'],'scope_violation');self.assertIsNone(x['age_seconds']);self.assertFalse(x['timezone_verified'])
+        self.put('last_session_receipt',{**coarse,'guest_subscriptions':0,'timezone':'UTC','time_precision':'date-only'});x=self.value('last_session_receipt');self.assertEqual(x['status'],'supplied_historical_transport_observation');self.assertIn('date-only',x['time_precision'])
+        self.put('last_session_receipt',{**coarse,'timezone':'personal arbitrary label'});self.assertEqual(self.value('last_session_receipt')['status'],'invalid')
+    def test_sanitized_status_and_json_rpc_reject_ambiguity(self):
+        a={'mode':'private-owner-v1','source':'owner-local-control','consent':True,'callReady':True,'nonce':'fictional-marker-value','expires_at_unix':NOW+50}
+        self.assertEqual(b.arm_summary(json.dumps(a).encode(),NOW)['state'],'permit_file_present')
+        for extra in ({'unknown':True},{'nested':{'token':'fictional'}},{'expires_at_unix':NOW+116},{'mode':None}):
+            with self.assertRaises(b.Denied):b.arm_summary(json.dumps({**a,**extra}).encode(),NOW)
+        (self.root/'presence.json').write_text(json.dumps({'mode':'online','heartbeat':NOW,'extra':'fixture'}),encoding='utf8')
+        self.assertEqual(self.value('bridge_status')['presence']['state'],'unavailable')
+        for line in ('{"jsonrpc":"2.0","id":1,"method":"ping","method":"initialize"}','{"jsonrpc":"2.0","id":1,"method":"ping","params":{"number":NaN}}'):
+            p=subprocess.run([sys.executable,'-B',str(s.BASE/'server.py'),'--state-dir',str(self.root)],input=line+'\n',capture_output=True,text=True,timeout=5,check=True)
+            self.assertEqual(json.loads(p.stdout)['error']['code'],-32700)
     def test_stream_plan_on_demand_no_io(self):
         a={'room_id':ROOM,'streamer_id':GUESTS[0],'owner_confirmed':True,'streamer_confirmed':False,'requested_seconds':20};x=self.value('plan_stream_inspection',a);self.assertEqual(x['status'],'blocked_pending_explicit_consent');a['streamer_confirmed']=True;x=self.value('plan_stream_inspection',a);self.assertEqual(x['status'],'plan_only');self.assertFalse(x['capture_performed']);a['requested_seconds']=31;self.assertTrue(self.call('plan_stream_inspection',a)['result']['isError'])
     def test_optional_general_off_and_scoped(self):

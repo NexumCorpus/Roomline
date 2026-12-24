@@ -5,12 +5,15 @@ Set-Location -LiteralPath $base
 if(Test-Path -LiteralPath (Join-Path $base 'ARM-PCM.json')){throw 'Existing arm; revoke and verify no active session first.'}
 if(Test-Path -LiteralPath (Join-Path $base '.session-lock')){throw 'Existing session lock; check no running bridge before recovery.'}
 if(!(Test-Path -LiteralPath (Join-Path $base 'adapter\bin\Release\net10.0\Roomline.Pcm.exe'))){throw 'Build adapter before launch.'}
-$node=(Get-Command node -CommandType Application).Source
-Get-Content -LiteralPath (Join-Path $base 'config.json')
+$node=(Get-Command node -CommandType Application | Select-Object -First 1).Source
+& $node (Join-Path $base 'doctor.cjs')
+if($LASTEXITCODE -ne 0){throw 'Doctor refused; no credential requested, no arm created.'}
+Write-Host 'The selected config is stored locally. Inspect it privately if needed; not printed here.'
 Write-Host 'Confirm this is your authorized private room with only you present; native assistant call started; dedicated endpoint routing checked; no other desktop sources feed routes. Stop if any change.'
 $accept=Read-Host 'Type ARM PRIVATE OWNER'
 if($accept -cne 'ARM PRIVATE OWNER'){throw 'Not armed.'}
 $secret=Read-Host -Prompt 'Bot token (never paste in config/arguments)' -AsSecureString
+if($secret.Length -lt 20 -or $secret.Length -gt 256){$secret.Dispose();throw 'Credential length refused; no arm created.'}
 $secretPointer=[IntPtr]::Zero
 $process=$null
 $plain=$null

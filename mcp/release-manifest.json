@@ -1,11 +1,11 @@
 {
-  "version": "2.0.0-portable-alpha.1",
+  "version": "2.1.0-portable-alpha.1",
   "status": "read-only fixture export; no native registration",
   "sha256": {
-    "server.py": "f11722abc787ec7c28136b94537b4690c1d6808184822870ee3bc55247c1d5bf",
-    "base_control.py": "eb854288c1939cd3768a30d4fcb6f806d32880b5fd9a13bbc8719b8707dcf121",
-    "test_server.py": "6fe0cc1754a4795146ff07d2f39ab0f946c9ae8a66d8b93ca3f195ca87342c4e",
-    "README.md": "a1ed28004fe8b8ccb708badf10ed25eec43b0240654a9d2c78d400da7fb15c71",
+    "server.py": "dd80b102200a2a7bba49018d0107a48eb2bc53f7e7887d46c0259c134738630b",
+    "base_control.py": "bb4894f16707c015025486358cc5808ff48e61530e7380eadb69002a80300ff0",
+    "test_server.py": "b9d4f3728fd6afe9865785e70001d9940489ad95b256b251ee3d97c96f41cd26",
+    "README.md": "638ab90287ea1b96ba7f21ee658e321df679a21819ca02e85d947b23e34b0885",
     "codex-readonly.example.toml": "f953998585e728d11a9cd66b3dd5aa498659be4ceb48911b06db77adfe8af214",
     "room_sense.cjs": "7174db0573990201f92b16ce177d0bec3e8669f3766adffe992dcea090551ef3",
     "room_sense_adapter.cjs": "196ef9d0e6afa81f59704cc50e1d15906624c31d3d3fa1852c710db27d3777e2",

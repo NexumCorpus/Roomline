@@ -1,0 +1,11 @@
+{
+  "name": "roomline-collaboration-policy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portable signed-consent, multi-Dot collaboration and metadata-only handoff policy candidate",
+  "license": "MIT",
+  "main": "roomline_collaboration.cjs",
+  "engines": {"node": ">=18"},
+  "scripts": {"test": "node --test roomline_collaboration.test.cjs"},
+  "dependencies": {}
+}

@@ -4,6 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:chil
 const {Gate}=require('./gate.cjs');
 const crypto=require('node:crypto');
 const {TTL,validConfig,validArm,boundedRead,cutoff}=require('./policy.cjs');
+const {inspectConfig}=require('./preflight.cjs');
 const ROOT=__dirname,ARM=path.join(ROOT,'ARM-PCM.json'),CONFIG=path.join(ROOT,'config.json'),LOCK=path.join(ROOT,'.session-lock');
 const FRAME_BYTES=3840,SILENCE=Buffer.alloc(FRAME_BYTES),MAX_FRAMES=8;
 function readArm(config) {
@@ -17,23 +18,26 @@ function privateRoom(meta,a,joined) {
   return !!meta&&meta.guild===a.guild&&meta.id===a.room&&meta.guildVoice===true&&typeof meta.name==='string'&&meta.name.trim()!==''&&!/\bgeneral\b/i.test(meta.name)&&meta.everyoneDenied===true&&meta.noOtherAllow===true&&exact(meta.roster,a.owner,a.bot,joined);
 }
 class FrameQueue {
-  constructor(){this.q=[];this.drops=0;this.empty=0;this.stale=0;this.highWater=0;}
+  constructor(){this.q=[];this.drops=0;this.empty=0;this.stale=0;this.highWater=0;this.ageBins=[0,0,0,0,0];this.ageMax=0;}
   put(f){if(!Buffer.isBuffer(f.pcm)||f.pcm.length!==FRAME_BYTES)throw Error('frame shape');if(this.q.length>=MAX_FRAMES){this.q.shift();this.drops++;}this.q.push(f);this.highWater=Math.max(this.highWater,this.q.length);}
   take(){if(!this.q.length)this.empty++;return this.q.shift();}
+  recordAge(age){if(!Number.isFinite(age)||age<0||age>160)return;const i=[20,40,80,120,160].findIndex(n=>age<=n);this.ageBins[i]++;this.ageMax=Math.max(this.ageMax,age);}
+  ageSummary(){const n=this.ageBins.reduce((a,b)=>a+b,0),upper=[20,40,80,120,160];function bound(b,p){if(!n)return null;let s=0;for(let i=0;i<b.length;i++){s+=b[i];if(s>=Math.ceil(n*p))return upper[i];}return upper.at(-1);}
+    return {accepted:n,p50UpperMs:bound(this.ageBins,.5),p95UpperMs:bound(this.ageBins,.95),maxMs:Math.ceil(this.ageMax),drops:this.drops,stale:this.stale,empty:this.empty,highWater:this.highWater};}
   clear(){this.q.length=0;}
 }
 class Relay {
-  constructor(gate,check) {this.routes=gate.routes;this.gate=gate;this.check=check;this.inbound=new FrameQueue();this.outbound=new FrameQueue();this.closed=false;}
+  constructor(gate,check,clock=()=>performance.now()) {this.clock=clock;this.routes=gate.routes;this.gate=gate;this.check=check;this.inbound=new FrameQueue();this.outbound=new FrameQueue();this.closed=false;}
   ok(frame){return !this.closed&&this.check()&&this.gate.permit(frame);}
   enqueue(direction,source,endpoint,pcm){
-    const frame={...this.gate.envelope(direction,source,endpoint),pcm,at:performance.now()};
+    const frame={...this.gate.envelope(direction,source,endpoint),pcm,at:this.clock()};
     if(!this.ok(frame))return false;
     (direction==='discord-to-dot'?this.inbound:this.outbound).put(frame);return true;
   }
   next(direction){
     if(this.closed||!this.check())return null;
     const q=direction==='discord-to-dot'?this.inbound:this.outbound;
-    while(q.q.length){const f=q.take();if(performance.now()-f.at>160){q.stale++;continue;}if(this.ok(f))return f.pcm;}
+    while(q.q.length){const f=q.take();const age=this.clock()-f.at;if(age>160||age<0){q.stale++;continue;}if(this.ok(f)){q.recordAge(age);return f.pcm;}}
     q.empty++;const noAudio=this.gate.envelope(direction,direction==='discord-to-dot'?this.gate.owner:'native-dot-selected-output',direction==='discord-to-dot'?this.routes.botOut:this.routes.botIn);
     return this.ok(noAudio)?SILENCE:null;
   }
@@ -60,6 +64,7 @@ function roomMeta(guild,room,a,discord) {
 function participantIdentity(member,a){return !!member&&member.id===a.owner&&member.user?.id===a.owner&&member.user?.bot===false;}
 async function main(){
   const cfg=boundedRead(CONFIG);if(!validConfig(cfg.value))throw Error('invalid config');
+  const metadata=inspectConfig(CONFIG);if(!metadata.ok||!metadata.config.raw.equals(cfg.raw))throw Error('metadata preflight refused');
   const initial=readArm(cfg.value);if(!initial)throw Error('valid local arm required');
   const {a,raw}=initial,ROUTES=a.routes,lease=cutoff(a);
   const discord=require('discord.js'),voice=require('@discordjs/voice'),OpusScript=require('opusscript');
@@ -68,7 +73,7 @@ async function main(){
   const gate=new Gate({guild:a.guild,room:a.room,owner:a.owner,bot:a.bot,hardDeadline:lease.deadline});
   function stop(){
     const first=!done;done=true;ready=false;lease.revoke();
-    if(first&&announced)process.stderr.write(JSON.stringify({event:'transport-stopped',ownerFrames,dotFrames,inDrops:relay?.inbound.drops,outDrops:relay?.outbound.drops,inStale:relay?.inbound.stale,outStale:relay?.outbound.stale,outputPackets,timerTicks,timerMisses})+'\n');clearInterval(timer);clearTimeout(expiryTimer);clearInterval(watchdog);try{process.stdin.destroy();}catch{}
+    if(first&&announced)process.stderr.write(JSON.stringify({event:'transport-stopped',ownerFrames,dotFrames,inDrops:relay?.inbound.drops,outDrops:relay?.outbound.drops,inStale:relay?.inbound.stale,outStale:relay?.outbound.stale,outputPackets,timerTicks,timerMisses,queueAge:{scope:'local-queue-only-not-end-to-end',inbound:relay?.inbound.ageSummary(),outbound:relay?.outbound.ageSummary()}})+'\n');clearInterval(timer);clearTimeout(expiryTimer);clearInterval(watchdog);try{process.stdin.destroy();}catch{}
     if(relay)relay.stop();else gate.revoke();
     const resources={rx,player,pipeOut,child,codec,outCodec,conn,client};rx=player=pipeOut=child=codec=outCodec=conn=client=null;
     try{resources.rx?.destroy();}catch{} try{resources.player?.stop(true);}catch{}
@@ -192,7 +197,7 @@ async function main(){
   }finally{stop();try{if(fs.readFileSync(ARM).equals(raw))fs.unlinkSync(ARM);}catch{}try{fs.unlinkSync(LOCK);}catch{}}
 }
 module.exports={participantIdentity,privateRoom,exact,FrameQueue,Relay,FRAME_BYTES,roomMeta};
-if(require.main===module)main().catch(e=>{const safe=new Set(['valid local arm required','anonymous input pipe required','invalid credential input','arm changed','identity or arm mismatch','owner account not verified nonbot','room not private/owner-only','roster after join','gate denied','arm denied','PCM not ready']);const detail=safe.has(e?.message)?e.message:'unspecified '+(e?.name==='TypeError'?'TypeError':e?.name==='AbortError'?'AbortError':'Error');process.stderr.write('transport closed: '+detail+'\n');process.exitCode=2;});
+if(require.main===module)main().catch(e=>{const safe=new Set(['metadata preflight refused','valid local arm required','anonymous input pipe required','invalid credential input','arm changed','identity or arm mismatch','owner account not verified nonbot','room not private/owner-only','roster after join','gate denied','arm denied','PCM not ready']);const detail=safe.has(e?.message)?e.message:'unspecified '+(e?.name==='TypeError'?'TypeError':e?.name==='AbortError'?'AbortError':'Error');process.stderr.write('transport closed: '+detail+'\n');process.exitCode=2;});
 
 
 
