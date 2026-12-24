@@ -1,0 +1,52 @@
+# Roomline
+### Discord voice bridge for native assistants — experimental source alpha
+
+**Version:** 0.1.0-alpha.1 · public experimental source alpha · independently built and offline-tested
+
+Roomline transports the **existing voice of a native assistant call** into an explicitly authorized private Discord conversation. It does not create a different assistant, generate speech, expose a hidden assistant endpoint, or claim an official integration or affiliation with OpenAI, Discord, or any audio-device vendor.
+
+This source release has three independent parts:
+
+| Component | Included scope |
+|---|---|
+| Policy core | Local consent, exact roster, epochs, speaker floor, source/turn metadata, audience boundaries and bounded timing summaries |
+| Read-only MCP v2 | Supplied-state planning and status, advisory Room Sense; ten default tools and optional sanitized receipt reader. No native registration, live connection check, stop/start/arm/renewal tool |
+| Optional Windows transport | Source-only private owner duplex, manually opened native call, explicit bot and dedicated Windows audio devices. Not public/group/silent or unattended |
+
+No credentials, actual account IDs, media, call transcripts, installed dependencies, active arms, personal config or binaries are included.
+
+## Try the portable core
+
+Node.js >=22.12.0; no package installation needed for this section.
+
+    npm test
+
+Optional read-only MCP uses Python 3 and a trusted Node.js PATH:
+
+    python -B mcp/test_server.py
+    python -B mcp/test_stdio.py
+    node --test mcp/room_sense.test.cjs
+
+For the optional Windows transport, follow [its separate README](transport-windows/README.md). It requires Windows, Node 24, .NET 10 SDK, pinned Discord bot voice dependencies, virtual audio routing separately configured by the operator, and an explicit private-room setup. Source was built from a clean copy using cached dependencies offline and tested without opening devices. **Do not launch against a real call until the integration gates are independently qualified.**
+
+## Why the architecture
+
+- **Dedicated audio paths:** no desktop-wide loopback; only consented source audio enters a native microphone.
+- **Exact room and roster per epoch:** no fallback, permission widening, or automatic reconnect. Roster changes or consent withdrawal invalidate the run and flush queued audio. Already dispatched media cannot be recalled.
+- **Bounded human turn handling:** the policy core supports group floor arbitration; overlapping or uncertain audio is suppressed rather than mixed. The included transport is private owner-only, not a group adapter.
+- **Shared audience scope:** earlier private conversation history is not an approved source for shared replies. Public rooms have a newcomer race that membership checks cannot eliminate.
+- **Account attribution is not voice recognition:** delivered frames from an account do not prove who spoke or that the native assistant knows the account name.
+
+## Observed vs unproven
+
+A separate development prototype demonstrated audible native-call duplex operation and multi-account reception under manually verified routing and participant conditions. The portable source package has **not** been live-tested.
+
+Offline checks passed: 5 policy-core suites; 23 Room Sense fixtures; 17 Python MCP cases including 3 independent real stdio cases; 8 Windows transport Node tests; 8 .NET adapter test groups. A clean cache-only dependency install, pinned dependency imports, .NET build and PowerShell syntax parse also passed. No suite joins Discord, captures or plays device audio, or calls a model.
+
+Native utterance-clock calibration, general speaker-name recognition, continuous native-call awareness, audio route exclusivity, perfect shared-context isolation, newcomer exclusion, and end-to-end live latency remain unestablished for this package. An online bot or installed decoder is not proof that media crossed the bridge.
+
+See [integration contract](docs/INTEGRATION.md), [release gates](docs/RELEASE-GATE-MATRIX.md), [MCP roadmap](docs/MCP-ROADMAP.md), [MCP instructions](mcp/README.md) and [release manifest](release-manifest.json).
+
+**Status:** experimental public source alpha with an optional buildable private transport; not production-ready, a certified native connector, or a qualified live deployment. The exact distributable has not been live-tested.
+
+**License:** [MIT](LICENSE), copyright (c) 2026 Nexum Corpus. Third-party dependencies are not bundled and retain their respective licenses; the MIT license applies to the authored Roomline source and documentation. This is an independent project, not an official integration or affiliation.

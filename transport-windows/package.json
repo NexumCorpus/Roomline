@@ -1,0 +1,17 @@
+{
+  "name": "roomline-transport-candidate",
+  "version": "0.1.0",
+  "description": "Locally armed Windows private owner-only audio transport candidate",
+  "main": "transport.cjs",
+  "scripts": {
+    "test": "node --test transport.test.cjs"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@discordjs/voice": "0.19.2",
+    "discord.js": "14.29.0",
+    "opusscript": "0.1.1"
+  },
+  "private": true
+}

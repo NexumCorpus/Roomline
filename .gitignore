@@ -1,0 +1,16 @@
+# Never stage runtime/credential/media state
+node_modules/
+.env
+.env.*
+*.log
+*.sqlite*
+*.wav
+*.mp3
+*.pcm
+*.opus
+*.mp4
+*.zip
+*.exe
+*.dll
+ARM*.json
+config.local.*

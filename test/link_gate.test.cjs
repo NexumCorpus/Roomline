@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),{LinkGate}=require('../src/link_gate.cjs');
+const [owner,guest,guest2,bot,guild,room,other]=Array.from({length:7},(_,i)=>String(i+1).repeat(18));
+let now=1000;const g=new LinkGate({owner,bot,clock:()=>now});
+const routes={nativeInput:'dedicated virtual mic',transportOutput:'dedicated render bus',nativeOutput:'dedicated native speaker',transportInput:'dedicated return bus',operatorVerified:true};
+const base={controller:owner,source:'owner-local-control',guild,room,nativeCallReady:true,transportReady:true,expiresAt:now+10000};
+const p={...base,mode:'private-owner-duplex',humans:[owner],roster:[owner,bot],microphoneOptIns:[owner],listenerOptIns:[owner],privateRoomVerified:true,botSelfMuted:false,botSelfDeafened:false,routes};
+assert(!g.arm({...p,source:'voice-message'}));assert(g.arm(p));const f=g.envelope('discord-to-native',owner,routes.transportOutput);assert(g.permit(f));assert(!g.permit(g.envelope('discord-to-native',guest,routes.transportOutput)));assert(g.permit(g.envelope('native-to-discord','native-selected-output',routes.transportInput)));
+assert(!g.arm(p));assert(!g.permit(f));
+const share={...p,mode:'public-group-duplex',humans:[owner,guest,guest2],roster:[owner,guest,guest2,bot],microphoneOptIns:[owner,guest,guest2],listenerOptIns:[owner,guest,guest2],publicRoomVerified:true,publicJoinRiskAcknowledged:true,ownerShareConfirmed:true};
+for(const bad of [{publicJoinRiskAcknowledged:false},{ownerShareConfirmed:false},{microphoneOptIns:[owner,guest]},{listenerOptIns:[owner,guest]},{roster:[...share.roster,other]},{routes:{...routes,transportInput:'default'}}])assert(!g.arm({...share,...bad}));
+assert(g.arm(share));for(const x of [owner,guest,guest2])assert(g.permit(g.envelope('discord-to-native',x,routes.transportOutput)));assert(!g.permit(f));
+assert(!g.update({epoch:g.epoch,guild,room,roster:[...share.roster,other],transportReady:true,nativeCallReady:true,routesVerified:true,publicRoomVerified:true,botSelfMuted:false,botSelfDeafened:false}));assert.deepEqual(g.subscriptions(),[]);
+const silent={...share,mode:'public-owner-silent',microphoneOptIns:[owner],listenerOptIns:[],botSelfMuted:true,privateReplyRouteVerified:true,routes:{nativeInput:routes.nativeInput,transportOutput:routes.transportOutput,operatorVerified:true}};
+assert(!g.arm({...silent,privateReplyRouteVerified:false}));assert(!g.arm({...silent,microphoneOptIns:[owner,guest]}));assert(g.arm(silent));assert.deepEqual(g.subscriptions(),[owner]);assert(!g.permit(g.envelope('native-to-discord','native-selected-output',routes.transportInput)));assert(!g.permit(g.envelope('discord-to-native',guest,routes.transportOutput)));assert(g.permit(g.envelope('discord-to-native',owner,routes.transportOutput)));assert(g.withdraw({epoch:g.epoch,account:guest}));assert(!g.summary().active);
+assert(g.arm(silent));now+=10000;assert(!g.summary().active);assert.deepEqual(g.subscriptions(),[]);
+console.log('link gate offline checks: PASS; synthetic metadata only');

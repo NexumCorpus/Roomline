@@ -1,0 +1,71 @@
+{
+  "name": "Roomline",
+  "version": "0.1.0-alpha.1",
+  "status": "public experimental source alpha; portable read-only MCP and optional private Windows transport included",
+  "distribution": "staged-not-published",
+  "packageScope": "portable policy core, read-only supplied-state MCP v2, optional source-only Windows private-owner duplex transport; experimental not production-ready",
+  "runtime": {
+    "node": ">=22.12.0",
+    "packageRuntimeDependencies": [],
+    "mcpOptionalRuntime": "Python 3 plus trusted Node.js PATH (standard-library server; no package install)",
+    "optionalWindowsTransport": "Windows; Node 24; .NET 10 SDK; own Discord bot; operator-configured dedicated virtual audio routes",
+    "transportPinnedDependencies": {
+      "discord.js": "14.29.0",
+      "@discordjs/voice": "0.19.2",
+      "opusscript": "0.1.1",
+      "NAudio": "2.2.1"
+    }
+  },
+  "qualification": {
+    "offline": {
+      "commands": [
+        "npm test",
+        "node --test mcp/room_sense.test.cjs",
+        "python -B mcp/test_server.py",
+        "python -B mcp/test_stdio.py",
+        "cd transport-windows; npm test",
+        "dotnet build adapter/Roomline.Pcm.csproj -c Release",
+        "adapter executable --self-test"
+      ],
+      "policyCorePassingSuites": 5,
+      "roomSenseFictionalFixtures": 23,
+      "pythonMcpAdaptedCases": 14,
+      "pythonIndependentStdioCases": 3,
+      "mediaOrNetworkUsed": false,
+      "transportNodeCases": 8,
+      "transportDotNetGroups": 8,
+      "transportCleanBuild": "cache-only npm ci (lifecycle scripts disabled), pinned imports, local-cache .NET restore/build zero warnings/errors, PowerShell parser"
+    },
+    "localPrototype": {
+      "ownerDuplexMedia": "observed separately",
+      "multiParticipantAccountScopedReceive": "observed separately",
+      "nativeUtteranceClockCalibration": "unverified",
+      "packageLiveIntegration": "not exercised"
+    },
+    "integration": {
+      "discordTransport": "private-owner source candidate included; no packaged live qualification, no group/public/silent/lease transport modes",
+      "windowsAudioAdapter": "source included; clean local build/self-tests pass; no live audio endpoints opened",
+      "nativeHandoffMcp": "portable read-only stdio tested; ten default tools plus optional sanitized General aggregate; no native registration",
+      "speakerIdentity": "account-scoped transport only; native identity not established",
+      "distributionLicense": "MIT; authored Roomline source and documentation only; third-party dependencies retain respective licenses",
+      "remainingLiveProof": "fresh consenting exact owner private room and native call; independently verified exclusive routes; audible both directions and continuity challenge; negative roster/revoke/disconnect/route and stop-tail tests; observed latency"
+    }
+  },
+  "sources": {
+    "architecture": "authored policy primitives",
+    "platformInternalCodeIncluded": false,
+    "thirdPartyRuntimeBinariesIncluded": false
+  },
+  "review": {
+    "leakScan": "passed final staged-source audit: known IDs, all literal account numbers, personal paths/names, email, token shapes, secret assignments, private runtime fragments, nontext/binaries or links",
+    "hashManifest": "SHA256SUMS (every other staged file; manifest digest available separately)",
+    "publication": "owner-approved public source alpha staged; remote publication not yet verified"
+  },
+  "inventory": {
+    "manifestIncludes": "all relative files except SHA256SUMS itself",
+    "expectedFilesIncludingHashManifest": 43
+  },
+  "license": "MIT",
+  "copyright": "2026 Nexum Corpus",
+  "officialAffiliation": false
+}

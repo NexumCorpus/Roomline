@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0-portable-alpha.1",
+  "status": "read-only fixture export; no native registration",
+  "sha256": {
+    "server.py": "f11722abc787ec7c28136b94537b4690c1d6808184822870ee3bc55247c1d5bf",
+    "base_control.py": "eb854288c1939cd3768a30d4fcb6f806d32880b5fd9a13bbc8719b8707dcf121",
+    "test_server.py": "6fe0cc1754a4795146ff07d2f39ab0f946c9ae8a66d8b93ca3f195ca87342c4e",
+    "README.md": "a1ed28004fe8b8ccb708badf10ed25eec43b0240654a9d2c78d400da7fb15c71",
+    "codex-readonly.example.toml": "f953998585e728d11a9cd66b3dd5aa498659be4ceb48911b06db77adfe8af214",
+    "room_sense.cjs": "7174db0573990201f92b16ce177d0bec3e8669f3766adffe992dcea090551ef3",
+    "room_sense_adapter.cjs": "196ef9d0e6afa81f59704cc50e1d15906624c31d3d3fa1852c710db27d3777e2",
+    "room_sense.test.cjs": "c1fe605f7e98718314cfd18fdb8b50353450427af4577d5815b6cf2e562d89a6",
+    "test_stdio.py": "faba167250a9ee5167621fc0c72995badc8fa50b956826b47b50fae042a5d44c"
+  }
+}

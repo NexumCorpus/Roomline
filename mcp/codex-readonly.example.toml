@@ -1,0 +1,5 @@
+# Illustrative only. Replace placeholders with your own trusted local paths.
+# This does not register a native-assistant connector.
+[mcp_servers.roomline_readonly]
+command = "python"
+args = ["<path-to-roomline>/mcp/server.py", "--state-dir", "<path-to-sanitized-fixture-directory>"]

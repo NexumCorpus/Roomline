@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict'),{TurnSidecar}=require('../src/speaker_turn_sidecar.cjs');
+const owner=('1'.repeat(17)+'1'),guest=('1'.repeat(17)+'2'),other=('1'.repeat(17)+'3');let now=1000;
+const make=()=>new TurnSidecar({session:'fictional',epoch:10,clockId:'fixture-monotonic',owner,guest,expiresAt:now+10000,clock:()=>now});
+const s=make(),e=10;
+const turn=(sc,turn,account,start,n=8)=>{assert(sc.open({epoch:e,turn,account,at:start}));for(let i=0;i<n;i++)assert(sc.delivered({epoch:e,turn,account,seq:i,at:start+i*20}));assert(sc.close({epoch:e,turn,account,at:start+n*20}));};
+turn(s,1,owner,600);turn(s,2,guest,800);
+const query={session:'fictional',epoch:e,clockId:'fixture-monotonic',windowKind:'calibrated-native-utterance',mappingVerified:true,spanStart:835,spanEnd:925,uncertaintyMs:20};
+assert.equal(s.correlate(query).status,'matched-transport-account');assert.equal(s.correlate(query).alias,'guest');
+for(const p of [{windowKind:'handoff-receipt'},{mappingVerified:false},{clockId:'wall'},{epoch:9},{session:'different'},{spanStart:790},{spanEnd:985},{uncertaintyMs:100},{spanStart:740},{spanStart:760,spanEnd:790}])assert.equal(s.correlate({...query,...p}).status,'unassigned');
+assert(s.mark({epoch:e,turn:2,reason:'overlap'}));assert.equal(s.correlate(query).status,'unassigned');
+assert(!s.delivered({epoch:e,turn:2,account:owner,seq:9,at:980}));
+const z=make();assert(z.open({epoch:e,turn:1,account:owner,at:600}));assert(z.open({epoch:e,turn:2,account:guest,at:650}));for(let i=0;i<5;i++)assert(z.delivered({epoch:e,turn:2,account:guest,seq:i,at:650+i*20}));assert(z.close({epoch:e,turn:2,account:guest,at:750}));assert(z.close({epoch:e,turn:1,account:owner,at:770}));assert.equal(z.correlate({...query,spanStart:680,spanEnd:720,uncertaintyMs:5}).status,'unassigned');
+const g=make();assert(g.open({epoch:e,turn:1,account:owner,at:600}));assert(g.delivered({epoch:e,turn:1,account:owner,seq:0,at:620}));assert(g.delivered({epoch:e,turn:1,account:owner,seq:2,at:660}));assert(g.close({epoch:e,turn:1,account:owner,at:700}));assert.equal(g.correlate({...query,spanStart:635,spanEnd:670,uncertaintyMs:0}).status,'unassigned');
+const x=make();assert(!x.open({epoch:e,turn:1,account:other,at:800}));assert.deepEqual(x.snapshot().turns,[]);
+s.clear();assert.deepEqual(s.snapshot().turns,[]);assert.equal(s.correlate(query).status,'unassigned');
+const y=make();now+=10000;assert.equal(y.snapshot().active,false);
+console.log('speaker_turn_sidecar offline tests PASS; no audio, account access, live capture, or clocks calibrated.');

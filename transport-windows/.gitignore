@@ -1,0 +1,7 @@
+node_modules/
+adapter/bin/
+adapter/obj/
+config.json
+ARM-PCM.json
+.session-lock
+*.log
