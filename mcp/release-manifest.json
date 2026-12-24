@@ -1,11 +1,11 @@
 {
-  "version": "4.0.0-portable-alpha.1",
+  "version": "5.0.0-portable-alpha.1",
   "status": "read-only fixture export; no native registration",
   "sha256": {
-    "server.py": "8490b0440db81b09e6461924e426e314724fa5f7ecc6e443512e9de554a41084",
+    "server.py": "19a5239a963d5da0cbe1d51efff677ec30af57ae28c0b62e6f7595c18f342dd6",
     "base_control.py": "bb4894f16707c015025486358cc5808ff48e61530e7380eadb69002a80300ff0",
     "test_server.py": "b9d4f3728fd6afe9865785e70001d9940489ad95b256b251ee3d97c96f41cd26",
-    "README.md": "ce090525dc4828181662871fe46de3078e2b7a2f3e5bd21e4994e2e80bf6ff9e",
+    "README.md": "48085f7f251ff20772478eca97c5fdadb9a65399566c695a5072c5eba608e699",
     "codex-readonly.example.toml": "f953998585e728d11a9cd66b3dd5aa498659be4ceb48911b06db77adfe8af214",
     "room_sense.cjs": "7174db0573990201f92b16ce177d0bec3e8669f3766adffe992dcea090551ef3",
     "room_sense_adapter.cjs": "196ef9d0e6afa81f59704cc50e1d15906624c31d3d3fa1852c710db27d3777e2",
@@ -14,6 +14,8 @@
     "workroom_query.py": "6399a9304845683669487ddf6b64a2cd7103a9f3f05f491adeb0c1684ccfe302",
     "test_workroom_stdio.py": "6f2c017f49deada0d2b1e0c971e4453cc1529d8ca57713fff6af12918a972c97",
     "owner_continuity_query.py": "a1c4b1dff0e3631dc4690978e1c6c965ec6041513c31e6b4e8d35f41d6220117",
-    "test_owner_continuity_stdio.py": "c33a86822456a75c02909028deb40cf03b2f6ad2179b00fbd918b3dbad9f8e05"
+    "test_owner_continuity_stdio.py": "c33a86822456a75c02909028deb40cf03b2f6ad2179b00fbd918b3dbad9f8e05",
+    "roaming_query.py": "c1704979911ed6148be340ee3bc6dc1d8c56e9a2172bcb0d224ef081438b08ab",
+    "test_roaming_stdio.py": "8ea220030e9bfe5d6efe93d8c3ef015c375b25c97c6c81649415e29a77b4bbe7"
   }
 }

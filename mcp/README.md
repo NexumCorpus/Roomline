@@ -1,4 +1,4 @@
-# Roomline read-only MCP v4 export
+# Roomline read-only MCP v5 export
 
 Portable stdio server for explicit supplied-state fixtures. No default host or parent bridge directory, no credential access, no network, no device enumeration, no arm creation, no mutation/stop tool, no automatic registration. A state directory is required.
 
@@ -39,3 +39,8 @@ The owner-continuity adapter is a separate local instrument, not native ChatGPT 
 Two read-only queries are added only on opt-in: owner_continuity_scope_status({}) and owner_continuity_resume_status({}). They return counts, resume decision/code, and explicit negative authority/identity/memory flags. They never return the exact owner words, interpretations, progress claims, unknowns, task IDs, source paths, receipt hash or handoff body. Stale journal head, changed private handoff bytes, malformed trust or unapproved scope fail closed. No event intake, append, native registration, memory injection, automatic action or external disclosure tool is exposed.
 
 See [owner continuity integration](../docs/OWNER-CONTINUITY.md); actual opt-in stdio tests: python -B test_owner_continuity_stdio.py. Default ten-tool catalog stays unchanged (workroom and owner continuity are separately opt-in).
+
+
+### Optional standing-consent roaming plan
+
+Explicitly configure both --roaming-dir (signed host-selected metadata bundle) and --roaming-trust (independently retained exact policy and current checkpoint). The directories must be distinct and non-nested with bridge/workroom/owner-continuity roots. This adds one read-only tool room_transition_plan({}) on opt-in; default ten tools are unchanged. No account, room, snapshot, path, arbitrary effect or consent claim is accepted from the caller. See [roaming guide](../docs/ROAMING.md). Snapshot freshness, exact distinct epoch/session and source stop/flush, independently signed owner permit, current one-time standing consent and absence of private context carry are checked, but no native identity, consent truth, actual room state, live audio or execution is established. No auto-join or live handoff is supported.

@@ -7,6 +7,7 @@ from pathlib import Path
 import base_control as b
 import workroom_query as wq
 import owner_continuity_query as oq
+import roaming_query as rq
 BASE=Path(__file__).resolve().parent
 MODES=b.MODES
 MODE_SPEC={
@@ -26,11 +27,12 @@ CAPS={
  'stream-inspection':{'status':'proposed','scope':'Owner+streamer authorize visible-window visual-only inspection, on demand.','evidence':'official Discord Watch Stream/Pop Out UI and Dot screen-permission guidance','ceiling':'No screen capture, audio, continuous viewing, or stream API available here.'},
  'room-sense':{'status':'staged_offline','scope':'Advisory social floor, recipient and audience judgment on structured supplied facts.','evidence':'23 fictional Node policy fixtures reported passed; fixed local adapter integration','ceiling':'No facts authenticated by tool, no speech or delivery authority.'},
  'collaboration-policy':{'status':'packaged_offline_policy','scope':'Independent signed adapter-attested invitations, grants, membership, scoped floor advice and metadata-only handoff','evidence':'separate adversarial fixture tests and portable source','ceiling':'No live event mapper, native identity proof, consent proof, persistence or automatic delivery.'},
+ 'room-roaming-policy':{'status':'packaged_offline_policy','scope':'Disclosed standing reaction/explicit consent, independent revocation, session/epoch-bound metadata-only room transition plan','evidence':'signed adapter-attestation synthetic policy and independent fixtures','ceiling':'No actual account/native identity, consent truth, live state, joining, media or automatic execution verified.'},
  'owner-continuity':{'status':'packaged_offline_policy','scope':'Explicit host-pinned scoped owner direction continuity and metadata-only resume status','evidence':'local unkeyed hash-chain, independent head anchor, actual offline interruption/partial correction fixtures','ceiling':'Owner attribution and progress are supplied assertions; no native memory, identity, completion, action or disclosure authority.'},
  'durable-workroom':{'status':'packaged_offline_policy','scope':'Optional explicit metadata-only workroom verification and queries','evidence':'offline durable-workroom fixtures and fixed verifier','ceiling':'No native identity, consent, external effects, auto-delivery or verified truth of actor assertions.'},
  'local-mcp-v2':{'status':'implemented_fixture_testable','scope':'Local stdio tools for planning, evidence/metadata, no mutation.','evidence':'package tests and local manifest','ceiling':'Not registered in native assistant, no external access.'},
 }
-FILE_NAMES=('server.py','base_control.py','test_server.py','README.md','codex-readonly.example.toml','room_sense.cjs','room_sense_adapter.cjs','room_sense.test.cjs','test_stdio.py','workroom_query.py','test_workroom_stdio.py','owner_continuity_query.py','test_owner_continuity_stdio.py')
+FILE_NAMES=('server.py','base_control.py','test_server.py','README.md','codex-readonly.example.toml','room_sense.cjs','room_sense_adapter.cjs','room_sense.test.cjs','test_stdio.py','workroom_query.py','test_workroom_stdio.py','owner_continuity_query.py','test_owner_continuity_stdio.py','roaming_query.py','test_roaming_stdio.py')
 FIXTURES={'last_session_receipt':'sanitized-last-session.json','route_diagnostics':'sanitized-route-observation.json','general_coordination_receipt':'sanitized-general-coordination.json'}
 SCOPE='operator-supplied sanitized aggregate, not independently verified by MCP'
 class Denied(b.Denied):pass
@@ -173,10 +175,11 @@ EXTRA=[tool('plan_session_change','Build exact bounded consent and audience tran
 EXTRA.append(tool('room_sense','Pure advisory floor/recipient/audience recommendation on supplied structured facts; no auto-transmit.',{'snapshot':ROOM_SNAPSHOT,'proposal':ROOM_PROPOSAL}))
 WORKROOM_TOOLS=[tool('workroom_summary','Read public shared workroom projection after verification against a separately supplied checkpoint; no private global chain detail.',{}),tool('workroom_decisions','Read bounded unresolved decision metadata and provenance; no decision authority.',{}),tool('workroom_artifacts','Read bounded shared artifact digest records and evidence classification; no content.',{}),tool('workroom_handoffs','Read bounded workroom handoff metadata across epochs; no automatic delivery.',{}),tool('workroom_provenance','Resolve one exact public signed record digest and its metadata references; no private records.',{'record_digest':{'type':'string','pattern':'^[a-f0-9]{64}$'}})]
 OWNER_CONTINUITY_TOOLS=[tool('owner_continuity_scope_status','Return counts only for the exact host-selected owner task scope and independently retained head; no private content.',{}),tool('owner_continuity_resume_status','Compare the exact preapproved host-pinned private handoff against current scoped directions; status/counts only, no action authority.',{})]
+ROAMING_TOOL=tool('room_transition_plan','Verify current signed host-supplied standing-consent, retired source epoch and prepared target session metadata; plan only, no native identity, joining or audio.',{})
 GENERAL=tool('general_coordination_receipt','Optional read of fixed operator-supplied sanitized General aggregate, no raw messages, identifiers or network.',{})
 BASE_TOOLS=[t for t in b.TOOLS if t['name'] in ('bridge_status','capability_catalog','release_health')]
 class Server(b.Server):
-    def __init__(self,store=None,allow_stop=False,allow_general=False,package=BASE,workroom_dir=None,workroom_trust=None,owner_continuity_dir=None,owner_continuity_trust=None):
+    def __init__(self,store=None,allow_stop=False,allow_general=False,package=BASE,workroom_dir=None,workroom_trust=None,owner_continuity_dir=None,owner_continuity_trust=None,roaming_dir=None,roaming_trust=None):
         super().__init__(store,allow_stop);self.allow_general=allow_general;self.package=Path(package);self.workroom_dir=wq.workroom_root(workroom_dir) if workroom_dir is not None else None;self.workroom_trust=wq.workroom_root(workroom_trust) if workroom_trust is not None else None
         require((self.workroom_dir is None)==(self.workroom_trust is None),'Workroom and independent trust directories must both be explicitly provided')
         if self.workroom_dir is not None:
@@ -188,11 +191,17 @@ class Server(b.Server):
         if self.owner_continuity_dir is not None:
             roots=[self.store.root,self.owner_continuity_dir,self.owner_continuity_trust,*([self.workroom_dir,self.workroom_trust] if self.workroom_dir is not None else [])]
             require(all(a!=b and a not in b.parents and b not in a.parents for i,a in enumerate(roots) for b in roots[i+1:]),'Owner continuity, workroom, trust and bridge directories must be distinct and non-nested')
-    def tools(self):return [t for t in BASE_TOOLS if self.allow_stop or t['name']!='stop_bridge']+EXTRA+([GENERAL] if self.allow_general else [])+(WORKROOM_TOOLS if self.workroom_dir is not None else [])+(OWNER_CONTINUITY_TOOLS if self.owner_continuity_dir is not None else [])
+        self.roaming_dir=rq.roaming_root(roaming_dir) if roaming_dir is not None else None
+        self.roaming_trust=rq.roaming_root(roaming_trust) if roaming_trust is not None else None
+        require((self.roaming_dir is None)==(self.roaming_trust is None),'Roaming bundle and separate trust directories must both be explicitly provided')
+        if self.roaming_dir is not None:
+            roots=[self.store.root,self.roaming_dir,self.roaming_trust,*([self.workroom_dir,self.workroom_trust] if self.workroom_dir is not None else []),*([self.owner_continuity_dir,self.owner_continuity_trust] if self.owner_continuity_dir is not None else [])]
+            require(all(a!=b and a not in b.parents and b not in a.parents for i,a in enumerate(roots) for b in roots[i+1:]),'Roaming, workroom, owner continuity, trust and bridge directories must be distinct and non-nested')
+    def tools(self):return [t for t in BASE_TOOLS if self.allow_stop or t['name']!='stop_bridge']+EXTRA+([GENERAL] if self.allow_general else [])+(WORKROOM_TOOLS if self.workroom_dir is not None else [])+(OWNER_CONTINUITY_TOOLS if self.owner_continuity_dir is not None else [])+([ROAMING_TOOL] if self.roaming_dir is not None else [])
     def dispatch(self,m):
         if not isinstance(m,dict) or m.get('jsonrpc')!='2.0' or m.get('method') not in ('tools/list','tools/call'):
             out=super().dispatch(m)
-            if isinstance(out,dict) and isinstance(m,dict) and m.get('method')=='initialize' and 'result' in out:out['result']['serverInfo']={'name':'Roomline-readonly-v4','version':'4.0.0'}
+            if isinstance(out,dict) and isinstance(m,dict) and m.get('method')=='initialize' and 'result' in out:out['result']['serverInfo']={'name':'Roomline-readonly-v5','version':'5.0.0'}
             return out
         if 'id' not in m:return None
         i=m['id'];method=m['method'];p=m.get('params',{})
@@ -222,8 +231,9 @@ class Server(b.Server):
             elif name in wq.QUERIES:
                 exact(a,['record_digest'] if name=='workroom_provenance' else []);value=wq.query_workroom(self.workroom_dir,self.workroom_trust,name,a.get('record_digest'))
             elif name in oq.QUERIES:exact(a,[]);value=oq.query_owner_continuity(self.owner_continuity_dir,self.owner_continuity_trust,name)
-            return b.response(i,b.result(value,error=bool((name in wq.QUERIES or name in oq.QUERIES) and value.get('ok') is not True)))
-        except (Denied,b.Denied,wq.WorkroomDenied,oq.ContinuityDenied) as e:return b.response(i,b.result({'error':str(e)},True))
+            elif name==rq.TOOL:exact(a,[]);value=rq.query_transition(self.roaming_dir,self.roaming_trust)
+            return b.response(i,b.result(value,error=bool((name in wq.QUERIES or name in oq.QUERIES or name==rq.TOOL) and value.get('ok') is not True)))
+        except (Denied,b.Denied,wq.WorkroomDenied,oq.ContinuityDenied,rq.RoamingDenied) as e:return b.response(i,b.result({'error':str(e)},True))
         except Exception:return b.response(i,b.result({'error':'Local operation failed safely'},True))
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description='Roomline read-only supplied-state stdio MCP')
@@ -233,6 +243,8 @@ if __name__=='__main__':
     cli.add_argument('--workroom-trust',help='Separately retained public-key policy and checkpoint directory; required with --workroom-dir')
     cli.add_argument('--owner-continuity-dir',help='Explicit host-approved owner continuity journal; read-only metadata queries only')
     cli.add_argument('--owner-continuity-trust',help='Separately retained exact scope, expected head and optional approved handoff hash')
+    cli.add_argument('--roaming-dir',help='Explicit fresh signed roaming metadata bundle directory')
+    cli.add_argument('--roaming-trust',help='Separately retained roaming public-key policy and checkpoint; both directories required')
     args=cli.parse_args()
-    b.serve(Server(b.BridgeStore(args.state_dir),allow_general=args.allow_general_receipt,workroom_dir=args.workroom_dir,workroom_trust=args.workroom_trust,owner_continuity_dir=args.owner_continuity_dir,owner_continuity_trust=args.owner_continuity_trust))
+    b.serve(Server(b.BridgeStore(args.state_dir),allow_general=args.allow_general_receipt,workroom_dir=args.workroom_dir,workroom_trust=args.workroom_trust,owner_continuity_dir=args.owner_continuity_dir,owner_continuity_trust=args.owner_continuity_trust,roaming_dir=args.roaming_dir,roaming_trust=args.roaming_trust))
 

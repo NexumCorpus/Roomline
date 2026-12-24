@@ -1,6 +1,6 @@
 # Roomline developer workflow
 
-This development candidate starts from the exact published 0.3.0-alpha.1 commit `b481d8ebd8bb73d25376351d341ebeac7f8a532e`. No active install is modified. It builds on portable policy, supplied metadata, and optional Windows transport as independent modules.
+This development candidate starts from the exact published 0.4.0-alpha.1 commit `a3d53f830390ce6919c1b72304d6f745796e2f70`. No active install is modified. It builds on portable policy, supplied metadata, and optional Windows transport as independent modules.
 
 ## Choose the least-powerful command
 
@@ -13,6 +13,7 @@ This development candidate starts from the exact published 0.3.0-alpha.1 commit 
 | `node tools/roomline.cjs quickstart --mcp` | Adds six real local MCP stdio checks with a temporary empty state directory | No live observation or mutation |
 | `node tools/roomline.cjs workroom-demo` | Two fictional independent writer subprocesses, trusted checkpoint extension, handoff and review-state checks | No live calls, private data, external execution or authority transfer |
 | `node tools/roomline.cjs continuity-demo` | Scoped synthetic owner context, exact partial correction and retained adjacent directive via fresh local child | No actual owner identity, native memory, verified progress or authorization |
+| `node tools/roomline.cjs roaming-demo` | Fictional signed standing scope, cross-source withdrawal, fresh room transition metadata | No actual consent, voice, join, live identity or external effects |
 | `node tools/roomline.cjs test` | Fixed offline suite commands; pass/fail/block/skip results | No live network or audio checks |
 | `node tools/roomline.cjs test --windows-adapter` | Optional cache-only pinned npm and locked .NET build from fresh temporary source, synthetic adapter and dependency-import checks | No live routing or DAVE/media proof |
 
@@ -47,3 +48,5 @@ The separately versioned [collaboration module](../collaboration/README.md) expo
 See [workroom integration](WORKROOM.md) for the exact local trust directory, public-only reader and no-write MCP surface. [Operator onboarding](ONBOARDING.md) is independent, explicit staging only; local installation/reuse does not qualify real media or native identity.
 
 [Owner continuity](OWNER-CONTINUITY.md) is independent of signed workroom authority and live voice. Its opt-in MCP reader takes no paths/content from model callers; explicit host root/scope/head and approved optional handoff digest are required.
+
+[Roaming policy](ROAMING.md) implements signed fixture metadata only; no new actual transport mode or native plugin registration is bundled.

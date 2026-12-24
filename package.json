@@ -1,6 +1,6 @@
 {
   "name": "roomline-policy-core",
-  "version": "0.4.0-alpha.1",
+  "version": "0.5.0-alpha.1",
   "private": true,
   "description": "Experimental consent and turn policy primitives for native-assistant audio transport",
   "type": "commonjs",
@@ -16,7 +16,8 @@
     "quickstart": "node tools/roomline.cjs quickstart",
     "test:all": "node tools/roomline.cjs test",
     "workroom:demo": "node tools/roomline.cjs workroom-demo",
-    "continuity:demo": "node tools/roomline.cjs continuity-demo"
+    "continuity:demo": "node tools/roomline.cjs continuity-demo",
+    "roaming:demo": "node tools/roomline.cjs roaming-demo"
   },
   "license": "MIT"
 }

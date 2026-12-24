@@ -64,3 +64,7 @@ test('unified continuity-demo command verifies source then resumes a fictional s
  const p=cp.spawnSync(process.execPath,[path.join(ROOT,'tools','roomline.cjs'),'continuity-demo','--json'],{cwd:ROOT,encoding:'utf8',timeout:30000});
  assert.equal(p.status,0);const out=JSON.parse(p.stdout);assert(out.ok&&out.fixtureOnly);assert.equal(out.total,12);assert.equal(out.resumeAfterCorrection.result.changedCount,1);assert.equal(out.resumeAfterCorrection.result.retainedCount,1);assert.equal(out.resumeAfterCorrection.canExecute,false);
 });
+
+test('unified roaming-demo uses unchanged informed standing consent and leaves live admission false',()=>{
+ const p=cp.spawnSync(process.execPath,[path.join(ROOT,'tools','roomline.cjs'),'roaming-demo','--json'],{cwd:ROOT,encoding:'utf8',timeout:30000});assert.equal(p.status,0);const x=JSON.parse(p.stdout);assert(x.ok&&x.fixtureOnly);assert.equal(x.total,10);assert.equal(x.before.standingConsentReClickRequired,false);assert.equal(x.before.autoJoin,false);assert.equal(x.afterWithdrawal.ok,false);
+});

@@ -1,8 +1,8 @@
 {
   "schema": "roomline.product.v1",
-  "productVersion": "0.4.0-alpha.1",
-  "baseVersion": "0.3.0-alpha.1",
-  "baseCommit": "b481d8ebd8bb73d25376351d341ebeac7f8a532e",
+  "productVersion": "0.5.0-alpha.1",
+  "baseVersion": "0.4.0-alpha.1",
+  "baseCommit": "a3d53f830390ce6919c1b72304d6f745796e2f70",
   "affiliation": "independent",
   "modules": [
     {
@@ -19,7 +19,8 @@
       "maturity": "offline-stdio-verified",
       "dependencies": [
         "workroom-reader",
-        "owner-continuity"
+        "owner-continuity",
+        "roaming-policy"
       ],
       "scope": "Portable read-only supplied bridge state, advisory Room Sense, optional separately pinned workroom queries and owner continuity counts/resume status",
       "entry": "mcp/server.py",
@@ -85,6 +86,17 @@
       "ceiling": "No native owner identity, implicit memory, independently verified progress or completion, disclosure/action authority, or external effects; trusted host adapter required."
     },
     {
+      "id": "roaming-policy",
+      "maturity": "offline-verified",
+      "dependencies": [
+        "collaboration-policy"
+      ],
+      "scope": "Signed informed standing reaction/explicit consent, independent revocation, externally pinned journal replay and exact fresh room transition metadata plan",
+      "entry": "roaming/roaming_policy.cjs",
+      "verify": "roaming-policy",
+      "ceiling": "Adapter attestation only; no verified external identity, actual consent, native call, device route, speaker or automatic voice/room execution; no durable live integration."
+    },
+    {
       "id": "developer-workflow",
       "maturity": "offline-verified",
       "dependencies": [
@@ -95,7 +107,8 @@
         "workroom-ledger",
         "workroom-reader",
         "operator-onboarding",
-        "owner-continuity"
+        "owner-continuity",
+        "roaming-policy"
       ],
       "scope": "Offline source integrity, runtime doctor, synthetic voice policy, durable workroom and scoped owner continuity demos, fixed tests and metadata interfaces",
       "entry": "tools/roomline.cjs",

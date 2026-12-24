@@ -1,7 +1,7 @@
 {
   "name": "Roomline",
-  "version": "0.4.0-alpha.1",
-  "status": "experimental source alpha; scoped owner-continuity checkpoint and read-only metadata query",
+  "version": "0.5.0-alpha.1",
+  "status": "experimental source alpha; scoped standing reaction/explicit consent and room transition metadata",
   "distribution": "experimental-source-alpha; remote publication status documented by GitHub release",
   "packageScope": "portable voice/turn policy, supplied-state MCP, signed multi-agent workroom, separate owner-direction continuity policy and opt-in metadata, optional private-owner Windows source, explicit isolated operator workflow; not live-qualified",
   "runtime": {
@@ -34,7 +34,10 @@
         "node tools/roomline.cjs workroom-demo",
         "node --test owner-continuity/owner-continuity.test.cjs",
         "python -B mcp/test_owner_continuity_stdio.py",
-        "node tools/roomline.cjs continuity-demo"
+        "node tools/roomline.cjs continuity-demo",
+        "node --test roaming/roaming_policy.test.cjs",
+        "python -B mcp/test_roaming_stdio.py",
+        "node tools/roomline.cjs roaming-demo"
       ],
       "policyCorePassingSuites": 5,
       "roomSenseFictionalFixtures": 23,
@@ -44,14 +47,14 @@
       "transportNodeCases": 11,
       "transportDotNetGroups": 17,
       "transportCleanBuild": "passed complete isolated cache-only build.ps1: pinned npm with no lifecycle scripts, locked local-only NuGet restore/build, Node/adapter fixture checks and pinned imports",
-      "developerWorkflowCases": 7,
+      "developerWorkflowCases": 8,
       "quickstartAssertions": 9,
       "collaborationCases": 26,
       "quickstartMcpAssertions": 6,
-      "developerWorkflowStagesPassed": 14,
+      "developerWorkflowStagesPassed": 16,
       "independentAcceptanceProbesPassing": 14,
       "independentAcceptanceBaselinePassing": 9,
-      "independentAcceptanceStatus": "v0.3 inherited acceptance 14/14 and integrated workroom 20/20; v0.4 owner policy independently 12/12 on integrated source, continuity demo 12/12 and actual scoped opt-in MCP stdio 3/3 passed",
+      "independentAcceptanceStatus": "inherited v0.4 owner continuity independently 12/12; v0.5 roaming policy independently 41/41 incl private-owner and owner-silent regressions, own 16; 10-check demo and three actual read-only MCP stdio cases passed",
       "workroomLedgerCases": 21,
       "workroomReaderCases": 3,
       "workroomMcpStdioCases": 3,
@@ -66,7 +69,11 @@
       "ownerContinuityCases": 15,
       "ownerContinuityIndependentCases": 12,
       "ownerContinuityDemoChecks": 12,
-      "ownerContinuityMcpStdioCases": 3
+      "ownerContinuityMcpStdioCases": 3,
+      "roamingPolicyCases": 16,
+      "roamingIndependentCases": 41,
+      "roamingDemoChecks": 10,
+      "roamingMcpStdioCases": 3
     },
     "localPrototype": {
       "ownerDuplexMedia": "observed separately",
@@ -84,7 +91,8 @@
       "collaborationPolicy": "pure signed adapter-attested policy and metadata-only handoff; no effectful connector, persistence, native identity/consent proof or automatic delivery",
       "workroom": "local signed metadata journal, external checkpoint prefix, exact scoped handoff/acceptance, durable process fixtures, optional public read-only MCP; no underlying artifact/content truth, native actor identity, OS isolation, guaranteed power-loss durability or live integration",
       "operatorOnboarding": "advisory prerequisites and explicitly requested isolated cached locked build with independently supplied manifest digest; integrated v0.3 staging install succeeded (3156 build hashes) and exact byte reuse changed:false; installed workroom-demo 14 checks passed; no drivers/routes/media/native registration",
-      "ownerContinuity": "host-supplied scoped owner-event assertions; local unkeyed hash-chain and independent expected head; partial correction, private local handoff review and optional two metadata-only MCP tools; no native identity, progress/completion, memory, OS isolation, action/disclosure authority, or live integration"
+      "ownerContinuity": "host-supplied scoped owner-event assertions; local unkeyed hash-chain and independent expected head; partial correction, private local handoff review and optional two metadata-only MCP tools; no native identity, progress/completion, memory, OS isolation, action/disclosure authority, or live integration",
+      "roaming": "portable signed adapter-attested standing reaction/explicit grants and cross-source withdrawal; separate owner disable and machine-bound retired/fresh epochs, exact fresh snapshot/speaker/roster and no private context carry; metadata-only plan, no live room/audio, native identity, consent truth, automatic join or durable live adapter"
     }
   },
   "sources": {
@@ -93,20 +101,20 @@
     "thirdPartyRuntimeBinariesIncluded": false
   },
   "review": {
-    "leakScan": "source audit passed: no literal account IDs outside cryptographic hash fields, personal paths/names, email, token shapes, secret assignments, private key material, nontext or runtime state; fictional source assertions only",
+    "leakScan": "source audit passed: no literal account IDs outside verified cryptographic digests, personal paths/names, email, token shapes, secret assignments, private key material, runtime/binary/media or private state; synthetic test identities only",
     "hashManifest": "SHA256SUMS (every other staged file; manifest digest available separately)",
     "publication": "verified at staging; remote status documented by GitHub release"
   },
   "inventory": {
     "manifestIncludes": "all relative files except SHA256SUMS itself",
-    "expectedFilesIncludingHashManifest": 88
+    "expectedFilesIncludingHashManifest": 96
   },
   "license": "MIT",
   "copyright": "2026 Nexum Corpus",
   "officialAffiliation": false,
   "base": {
-    "releaseVersion": "0.3.0-alpha.1",
-    "commit": "b481d8ebd8bb73d25376351d341ebeac7f8a532e",
-    "verifiedTrackedFiles": 79
+    "releaseVersion": "0.4.0-alpha.1",
+    "commit": "a3d53f830390ce6919c1b72304d6f745796e2f70",
+    "verifiedTrackedFiles": 88
   }
 }
